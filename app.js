@@ -24,7 +24,9 @@
   var LS_KEY = "fanush.lang";
   var lang = "en";
   var tmCleanup = null;    // set by the Time Machine view; stops its timers, frame loop and listeners
-  var brokerLoaded = false; // Brokerage sample-CSV state, kept across language switches
+  var BK_MAX = 2000, BK_RANK = { high: 3, mid: 2, low: 1 };
+  // Brokerage console state, kept across language switches: loaded rows, active tab, table sort / search / filter, last message
+  var bk = { data: null, src: "", file: "", tab: "overview", sort: { k: "level", d: -1 }, q: "", flt: "all", msg: null };
   var WL_KEY = "fanush.watch";
   var watch = {};          // watchlist: { SMPL1: true }, mirrored to localStorage (try/catch inside storeGet/storeSet)
   var stockRange = 90;     // chart range chosen on the stock page (30 / 60 / 90 days), kept across language switches
@@ -138,13 +140,58 @@
       "land.cta.title": "Be the <em class=\"accent\">first</em> to know, not the last",
       "land.cta.lead": "Try the prototype with sample data. No sign-up, no real company, no advice.",
 
-      "how.eyebrow": "Methodology", "how.title": "How Fanush works",
-      "how.lead": "A short, plain-language walk-through of how a risk signal is produced and what it does and does not mean.",
-      "how.soon": "The full methodology page is coming soon.",
-      "how.card": "How it works",
-      "step1": "Daily price, volume and company data are collected.",
-      "step2": "They are compared with the patterns of past, proven manipulation cases to produce a risk score.",
-      "step3": "The reason behind each signal is explained in plain language.",
+      "how.eyebrow": "Methodology · Plain language", "how.title": "How Fanush works",
+      "how.lead": "How a risk signal is produced, what the model looks at, and what it does and does not mean.",
+      "how.pipe.tag": "Planned architecture (Round 2)",
+      "how.pipe.title": "From DSE data to your dashboard",
+      "how.pipe.aria": "Pipeline in six steps: DSE daily data, Spring Boot scheduler, PostgreSQL, Python ML service, REST API, React dashboard.",
+      "how.pipe.note": "This prototype is a static front end with sample data. None of these services run yet.",
+      "how.n1.t": "DSE daily data", "how.n1.d": "Prices, volume and company facts",
+      "how.n2.t": "Spring Boot scheduler", "how.n2.d": "Collects the data every trading day",
+      "how.n3.t": "PostgreSQL", "how.n3.d": "Stores history and risk scores",
+      "how.n4.t": "Python ML service", "how.n4.d": "Anomaly model and supervised model",
+      "how.n5.t": "REST API", "how.n5.d": "Serves scores and reasons",
+      "how.n6.t": "React dashboard", "how.n6.d": "Investor and brokerage views",
+      "how.m.eyebrow": "The model", "how.m.title": "Two layers, one score",
+      "how.m.lead": "One layer spots what looks strange. The other recognises what strange looked like in proven cases.",
+      "how.m.l1.t": "Isolation Forest", "how.m.l1.k": "Layer 1 · Anomaly detection",
+      "how.m.l1.d": "Learns what a stock's normal trading looks like and flags days that look very different. It needs no labelled cases.",
+      "how.m.l2.t": "Supervised model", "how.m.l2.k": "Layer 2 · Trained on proven cases",
+      "how.m.l2.d": "Trained on cases the regulator has already proven. It learns which unusual patterns have looked like manipulation before.",
+      "how.m.out": "Risk score 0–100 → Low, Medium or High",
+      "how.f.title": "What the model looks at",
+      "how.f1.t": "5-day price change", "how.f1.d": "How far the price moved in the last five trading days.",
+      "how.f2.t": "Volume ÷ 20-day average", "how.f2.d": "Today's trading compared with the stock's own recent normal.",
+      "how.f3.t": "Volatility", "how.f3.d": "How wildly the price swings from day to day.",
+      "how.f4.t": "Free float %", "how.f4.d": "The share of stock ordinary investors can trade. A low float lets a small amount of money move the price.",
+      "how.f5.t": "Category", "how.f5.d": "The DSE category (A, B, N or Z), which signals the company's standing.",
+      "how.f6.t": "Earnings", "how.f6.d": "Whether the company is making or losing money.",
+      "how.v.title": "How we will check it: leave-one-case-out",
+      "how.v.d": "There are only a few proven cases, so a normal train and test split would waste them. We hold one case out, train on the rest, and test whether the model flags the case it never saw. Then we repeat for every case, and report the result with its limits.",
+      "how.v.held": "Held out", "how.v.train": "Training",
+      "how.v.aria": "Diagram: six proven cases; one is held out for testing while the others are used for training, rotating through every case.",
+      "how.rule": "The model decides the score; a language model only writes the explanation.",
+      "how.rule.d": "The language model receives the score and the factors behind it, and turns them into plain English or Bangla. It cannot raise, lower or invent a score.",
+      "how.r.eyebrow": "Responsible AI", "how.r.title": "What Fanush is, and what it is not",
+      "how.r.lead": "A risk signal can hurt real people if it is read the wrong way, so the limits are part of the design.",
+      "how.r1.t": "Not advice", "how.r1.d": "Fanush never says buy or sell, and is not investment advice.",
+      "how.r2.t": "Not proof", "how.r2.d": "A high score means a pattern looks unusual. It does not prove that anyone broke the law.",
+      "how.r3.t": "No accusations", "how.r3.d": "No company is named as a manipulator. The product shows a risk level and the facts behind it.",
+      "how.r4.t": "Public view: levels only", "how.r4.d": "Everyone sees Low, Medium or High with plain reasons. No case files, no model internals.",
+      "how.r5.t": "Alerts: compliance only", "how.r5.d": "Real-time alerts go only to brokerage compliance teams, who review before acting.",
+      "how.lim.t": "Known limitations",
+      "how.lim": ["Few labelled cases: the supervised layer learns from a small set, so it can be wrong.", "Data delays: public data can arrive late, so a signal may lag the market.", "False positives: honest trading, such as a real piece of good news, can also look unusual. Expect some false alarms."],
+      "how.faq.eyebrow": "FAQ", "how.faq.title": "Questions we expect from judges",
+      "how.q1": "How is this different from DSE surveillance?",
+      "how.a1": "Exchange and regulator surveillance exists to investigate and enforce, and its work is internal. Fanush does not replace it. We turn public data into an early, readable signal for investors and for brokerage compliance, and we never accuse anyone.",
+      "how.q2": "Where does the data come from?",
+      "how.a2": "In the planned product: public DSE daily prices and volumes, plus company facts such as category, free float and earnings. Labelled examples would come from publicly documented regulator cases. This prototype uses fictional sample data only.",
+      "how.q3": "How do you avoid defamation?",
+      "how.a3": "We show risk levels and statistical facts, never words like “manipulator” or “fraud”. The public view does not accuse any named company, every screen carries a disclaimer, and brokerage alerts are meant for human review before anyone acts. A correction route for companies is planned.",
+      "how.q4": "How accurate is it?",
+      "how.a4": "We have not measured it yet, and we will not invent a number. With so few proven cases we plan leave-one-case-out testing, and to report both the cases caught and the false alarms honestly. Expect some false positives.",
+      "how.q5": "How will you make money?",
+      "how.a5": "Free basic risk scores for everyone. Premium for investors at about ৳99 a month. Brokerage houses pay from about ৳10,000 a month for the console and compliance reports. These are initial estimates, still being validated with users.",
 
       "dash.eyebrow": "Market dashboard · sample data",
       "dash.title": "Know before you buy whether a stock looks abnormal",
@@ -220,15 +267,64 @@
       "tm.res.again": "↺ Watch again",
       "tm.sample": "Sample data. The final product will use regulator-verified historical events from Bangladesh.",
 
-      "br.title": "Brokerage console",
-      "br.lead": "Upload client portfolios to see in advance which clients are most exposed to high-risk stocks. Compliance teams get real-time alerts.",
-      "br.k1": "Clients uploaded", "br.k2": "Clients exposed to high risk", "br.k3": "High-risk stocks today",
-      "br.exposure": "Client exposure", "br.load": "Load sample CSV", "br.loaded": "Sample loaded ✓",
-      "br.empty": "No portfolio uploaded yet. Press \"Load sample CSV\".",
-      "th.id": "ID", "th.name": "Name", "th.stock": "Stock", "th.share": "Share of portfolio", "th.risk": "Risk",
-      "br.sample": "Sample clients, fictional data.",
-      "br.alerts": "Compliance alerts", "br.report": "Download report (PDF)",
-      "br.reportMsg": "Prototype: in the final product the compliance report downloads as a PDF.",
+      "bk.eyebrow": "For brokerage houses · Sample data",
+      "bk.title": "Brokerage console",
+      "bk.lead": "Upload client portfolios to see in advance which clients are most exposed to high-risk stocks. Compliance teams get real-time alerts.",
+      "bk.firm": "Sample Securities Ltd", "bk.firm.tag": "Fictional sample brokerage", "bk.officer": "Compliance officer",
+      "bk.nav.aria": "Console sections",
+      "bk.tab.overview": "Overview", "bk.tab.clients": "Clients", "bk.tab.alerts": "Alerts", "bk.tab.reports": "Reports",
+      "bk.top.report": "Download report",
+      "bk.up.title": "Upload portfolio CSV", "bk.up.sub": "Drag a .csv file here, or click to choose one",
+      "bk.up.sample": "Load sample data", "bk.up.clear": "Clear data",
+      "bk.up.fmt": "Columns: <code>client_id,name,stock,exposure_pct</code>. In this prototype the stock must be SMPL1 to SMPL5. Example row: <code>C-2001,Client X,SMPL1,25</code>",
+      "bk.up.priv": "Processed only in your browser. Nothing is uploaded or sent anywhere.",
+      "bk.src.none": "No data loaded", "bk.src.sample": "Showing: sample data", "bk.src.csv": "Showing: {f}",
+      "bk.ok.sample": "Sample data loaded: {n} holdings from {c} fictional clients.",
+      "bk.ok.csv": "Loaded {n} holdings from {c} clients in {f}.",
+      "bk.warn.skip": "{n} row(s) were skipped. Fix them and upload again to include them:",
+      "bk.err.type": "That does not look like a CSV file. Please choose a file ending in .csv.",
+      "bk.err.size": "That file is larger than 1 MB. Please upload a smaller file.",
+      "bk.err.read": "The file could not be read. Please try again.",
+      "bk.err.empty": "The file is empty.",
+      "bk.err.header": "Missing column(s): {cols}. The first row must be: client_id,name,stock,exposure_pct",
+      "bk.err.norows": "The file has a header row but no data rows.",
+      "bk.err.many": "The file has more than {max} rows. This prototype handles up to {max}.",
+      "bk.err.none": "No valid rows were found, so nothing was loaded:",
+      "bk.err.keep": "Your previous data is unchanged.",
+      "bk.e.missing": "Row {n}: a value is missing.",
+      "bk.e.stock": "Row {n}: “{s}” is not a sample stock (use SMPL1 to SMPL5).",
+      "bk.e.exp": "Row {n}: exposure_pct must be a number, like 25.",
+      "bk.e.range": "Row {n}: exposure_pct must be between 0 and 100.",
+      "bk.e.long": "Row {n}: client_id is too long (max 24 characters).",
+      "bk.e.more": "…and {n} more.",
+      "bk.k1": "Clients uploaded", "bk.k2": "Clients exposed to high risk", "bk.k3": "Holdings in high-risk stocks", "bk.k4": "Open alerts",
+      "bk.donut.t": "Clients by risk level",
+      "bk.donut.aria": "Donut chart of clients by risk level: {h} high, {m} medium, {l} low.",
+      "bk.donut.c": "clients",
+      "bk.donut.note": "A client's level is the highest risk level among the stocks they hold.",
+      "bk.recent": "Latest alerts", "bk.viewall": "View all alerts",
+      "bk.cl.title": "Client exposure", "bk.search": "Search clients", "bk.search.ph": "Search by ID, name or stock",
+      "bk.filter.aria": "Filter by risk level", "bk.f.all": "All",
+      "bk.count": "Showing {a} of {b} holdings",
+      "bk.nomatch": "No holdings match your search or filter.",
+      "bk.empty": "No portfolio yet. Upload a CSV or press “Load sample data” on the Overview tab.",
+      "th.id": "ID", "th.name": "Name", "th.stock": "Stock", "th.exp": "Exposure", "th.risk": "Risk",
+      "bk.al.title": "Compliance alerts",
+      "bk.al.empty": "No alerts yet. Load a portfolio to see them.",
+      "bk.al.note": "Prototype: in the final product these arrive in real time, and only to brokerage compliance.",
+      "bk.al.today": "Today", "bk.al.k1": "Stock alert", "bk.al.k2": "Client exposure",
+      "bk.al.stock": "{id} is rated “{lv}” (score {sc}). It appears in {n} holding(s) in this portfolio.",
+      "bk.al.hold": "{c} holds {x}% of their portfolio in {id}, currently rated “{lv}”.",
+      "bk.rp.title": "Compliance report",
+      "bk.rp.sub": "A printable summary of the data on this console. Your browser's print dialog opens: choose “Save as PDF” to download it.",
+      "bk.rp.btn": "Download report",
+      "bk.rp.empty": "Load data first, then the report can be built.",
+      "bk.rp.h": "Fanush compliance report", "bk.rp.date": "Prepared {d}",
+      "bk.rp.sum": "Summary", "bk.rp.break": "Clients by risk level", "bk.rp.top": "Holdings to review (high and medium risk)",
+      "bk.rp.alerts": "Alerts", "bk.rp.none": "None.",
+      "bk.rp.foot": "Prototype report built in your browser from fictional sample data. Not investment advice. A risk signal is not proof of wrongdoing.",
+      "bk.rp.level": "Risk level", "bk.rp.n": "Clients",
+      "data.clients": ["Client A", "Client B", "Client C", "Client D", "Client E", "Client F", "Client G", "Client H", "Client I", "Client J", "Client K", "Client L"],
 
       "data.SMPL1": { name: "Sample Textiles Ltd", cat: "Z (high-risk)", eps: "Negative", reasons: [
         "The price almost doubled in 12 days, yet the company has published no major positive news in the same period.",
@@ -241,11 +337,6 @@
       "data.SMPL3": { name: "Sample Pharmaceuticals", cat: "A", eps: "Positive", reasons: ["Trading and price movements are within the normal range."] },
       "data.SMPL4": { name: "Sample Ceramics", cat: "A", eps: "Positive", reasons: ["Trading and price movements are within the normal range."] },
       "data.SMPL5": { name: "Sample Food & Beverage", cat: "B", eps: "Positive", reasons: ["Recent volume has risen a little; worth keeping an eye on."] },
-      "data.clients": ["Client A", "Client B", "Client C", "Client D", "Client E"],
-      "data.alerts": [
-        { t: "Today 10:42", msg: "SMPL1: trading volume has exceeded 7× the 20-day average." },
-        { t: "Today 09:55", msg: "SMPL1: two clients hold more than 30% of their portfolio in this stock." },
-        { t: "Yesterday", msg: "SMPL2: above-normal volume for 5 days in a row." }]
     },
 
     bn: {
@@ -329,13 +420,58 @@
       "land.cta.title": "সবার শেষে নয়, <em class=\"accent\">আগে</em> জানুন",
       "land.cta.lead": "নমুনা ডেটা দিয়ে প্রোটোটাইপটি চালিয়ে দেখুন। সাইন-আপ নেই, প্রকৃত কোম্পানি নেই, কোনো পরামর্শ নেই।",
 
-      "how.eyebrow": "পদ্ধতি", "how.title": "Fanush কীভাবে কাজ করে",
-      "how.lead": "ঝুঁকির সংকেত কীভাবে তৈরি হয় এবং এর অর্থ কী, আর কী নয়, তার একটি সংক্ষিপ্ত ও সহজ ব্যাখ্যা।",
-      "how.soon": "পূর্ণ পদ্ধতির পাতাটি শিগগিরই আসছে।",
-      "how.card": "এটি কীভাবে কাজ করে",
-      "step1": "প্রতিদিন দাম, লেনদেন ও কোম্পানির তথ্য নেওয়া হয়।",
-      "step2": "অতীতের প্রমাণিত কারসাজির ধরনের সাথে মিলিয়ে ঝুঁকির স্কোর হয়।",
-      "step3": "কেন সংকেত এল, তা বাংলায় ব্যাখ্যা করা হয়।",
+      "how.eyebrow": "পদ্ধতি · সহজ ভাষায়", "how.title": "Fanush কীভাবে কাজ করে",
+      "how.lead": "ঝুঁকির সংকেত কীভাবে তৈরি হয়, মডেল কী কী দেখে, এবং এর অর্থ কী আর কী নয়।",
+      "how.pipe.tag": "পরিকল্পিত আর্কিটেকচার (রাউন্ড ২)",
+      "how.pipe.title": "DSE-র ডেটা থেকে আপনার ড্যাশবোর্ড",
+      "how.pipe.aria": "ছয় ধাপের পাইপলাইন: DSE-র দৈনিক ডেটা, Spring Boot শিডিউলার, PostgreSQL, Python ML সার্ভিস, REST API, React ড্যাশবোর্ড।",
+      "how.pipe.note": "এই প্রোটোটাইপ শুধু নমুনা ডেটাসহ একটি স্ট্যাটিক ফ্রন্ট-এন্ড। এই সার্ভিসগুলোর কোনোটিই এখনো চলছে না।",
+      "how.n1.t": "DSE-র দৈনিক ডেটা", "how.n1.d": "দাম, লেনদেন ও কোম্পানির তথ্য",
+      "how.n2.t": "Spring Boot শিডিউলার", "how.n2.d": "প্রতি লেনদেনের দিন ডেটা সংগ্রহ করে",
+      "how.n3.t": "PostgreSQL", "how.n3.d": "ইতিহাস ও ঝুঁকির স্কোর জমা রাখে",
+      "how.n4.t": "Python ML সার্ভিস", "how.n4.d": "অ্যানোমালি মডেল ও সুপারভাইজড মডেল",
+      "how.n5.t": "REST API", "how.n5.d": "স্কোর ও কারণ পরিবেশন করে",
+      "how.n6.t": "React ড্যাশবোর্ড", "how.n6.d": "বিনিয়োগকারী ও ব্রোকারেজের পাতা",
+      "how.m.eyebrow": "মডেল", "how.m.title": "দুই স্তর, একটি স্কোর",
+      "how.m.lead": "এক স্তর দেখে কোনটা অদ্ভুত লাগছে। অন্য স্তর চেনে প্রমাণিত ঘটনায় অদ্ভুত আচরণ কেমন ছিল।",
+      "how.m.l1.t": "Isolation Forest", "how.m.l1.k": "স্তর ১ · অস্বাভাবিকতা শনাক্ত",
+      "how.m.l1.d": "একটি শেয়ারের স্বাভাবিক লেনদেন কেমন, তা শেখে এবং যে দিনগুলো তার চেয়ে অনেক আলাদা, সেগুলো চিহ্নিত করে। এর জন্য লেবেল দেওয়া ঘটনা লাগে না।",
+      "how.m.l2.t": "সুপারভাইজড মডেল", "how.m.l2.k": "স্তর ২ · প্রমাণিত ঘটনায় প্রশিক্ষিত",
+      "how.m.l2.d": "নিয়ন্ত্রক সংস্থা ইতিমধ্যে যেসব ঘটনা প্রমাণ করেছে, তা দিয়ে প্রশিক্ষিত। কোন অস্বাভাবিক ধরন আগে কারসাজির মতো দেখা গেছে, তা শেখে।",
+      "how.m.out": "ঝুঁকির স্কোর ০–১০০ → কম, মাঝারি বা উচ্চ",
+      "how.f.title": "মডেল যা যা দেখে",
+      "how.f1.t": "৫ দিনের দামের পরিবর্তন", "how.f1.d": "গত পাঁচ লেনদেনের দিনে দাম কতটা নড়েছে।",
+      "how.f2.t": "লেনদেন ÷ ২০ দিনের গড়", "how.f2.d": "আজকের লেনদেন শেয়ারটির নিজের সাম্প্রতিক স্বাভাবিক লেনদেনের তুলনায় কেমন।",
+      "how.f3.t": "ওঠানামা (ভোলাটিলিটি)", "how.f3.d": "দাম দিনে দিনে কতটা এলোমেলো ওঠানামা করে।",
+      "how.f4.t": "ফ্রি ফ্লোট %", "how.f4.d": "সাধারণ বিনিয়োগকারী যে অংশের শেয়ার কিনতে-বেচতে পারেন। ফ্লোট কম হলে অল্প টাকায় দাম নড়ানো যায়।",
+      "how.f5.t": "ক্যাটাগরি", "how.f5.d": "DSE-র ক্যাটাগরি (A, B, N বা Z), যা কোম্পানির অবস্থান বোঝায়।",
+      "how.f6.t": "আয় (আর্নিংস)", "how.f6.d": "কোম্পানি লাভ করছে, না লোকসান।",
+      "how.v.title": "যাচাই কীভাবে করব: লিভ-ওয়ান-কেস-আউট",
+      "how.v.d": "প্রমাণিত ঘটনা মাত্র কয়েকটি, তাই সাধারণ ট্রেন-টেস্ট ভাগ করলে সেগুলো নষ্ট হবে। আমরা একটি ঘটনা আলাদা রাখি, বাকিগুলো দিয়ে প্রশিক্ষণ দিই, তারপর দেখি মডেল না-দেখা ঘটনাটি ধরতে পারে কি না। এভাবে প্রতিটি ঘটনার জন্য পুনরাবৃত্তি করে ফল সীমাবদ্ধতাসহ জানাব।",
+      "how.v.held": "আলাদা রাখা", "how.v.train": "প্রশিক্ষণ",
+      "how.v.aria": "চিত্র: ছয়টি প্রমাণিত ঘটনার একটি পরীক্ষার জন্য আলাদা রাখা হয়, বাকিগুলো প্রশিক্ষণে ব্যবহার হয়; এভাবে প্রতিটি ঘটনার পালা আসে।",
+      "how.rule": "স্কোর ঠিক করে মডেল; ভাষা-মডেল শুধু ব্যাখ্যা লেখে।",
+      "how.rule.d": "ভাষা-মডেল স্কোর ও তার পেছনের কারণগুলো পায় এবং সহজ বাংলা বা ইংরেজিতে সাজিয়ে লেখে। সে স্কোর বাড়াতে, কমাতে বা বানাতে পারে না।",
+      "how.r.eyebrow": "দায়িত্বশীল এআই", "how.r.title": "Fanush কী, আর কী নয়",
+      "how.r.lead": "ঝুঁকির সংকেত ভুলভাবে পড়লে প্রকৃত মানুষের ক্ষতি হতে পারে, তাই সীমাগুলো নকশারই অংশ।",
+      "how.r1.t": "পরামর্শ নয়", "how.r1.d": "Fanush কখনো কিনতে বা বেচতে বলে না, এটি বিনিয়োগ পরামর্শ নয়।",
+      "how.r2.t": "প্রমাণ নয়", "how.r2.d": "উচ্চ স্কোরের মানে একটি ধরন অস্বাভাবিক দেখাচ্ছে। এটি প্রমাণ করে না যে কেউ আইন ভেঙেছে।",
+      "how.r3.t": "কোনো অভিযোগ নয়", "how.r3.d": "কোনো কোম্পানিকে কারসাজিকারী বলা হয় না। শুধু ঝুঁকির স্তর ও তার পেছনের তথ্য দেখানো হয়।",
+      "how.r4.t": "সাধারণের জন্য: শুধু স্তর", "how.r4.d": "সবাই সহজ কারণসহ কম, মাঝারি বা উচ্চ দেখেন। কোনো মামলার নথি বা মডেলের ভেতরের তথ্য নয়।",
+      "how.r5.t": "সতর্কতা: শুধু কমপ্লায়েন্স", "how.r5.d": "রিয়েল-টাইম সতর্কতা যায় শুধু ব্রোকারেজের কমপ্লায়েন্স দলের কাছে, যাঁরা ব্যবস্থা নেওয়ার আগে যাচাই করেন।",
+      "how.lim.t": "জানা সীমাবদ্ধতা",
+      "how.lim": ["লেবেল দেওয়া ঘটনা কম: সুপারভাইজড স্তর অল্প ঘটনা থেকে শেখে, তাই ভুল হতে পারে।", "ডেটার দেরি: প্রকাশিত ডেটা দেরিতে আসতে পারে, তাই সংকেত বাজারের পেছনে পড়তে পারে।", "ভুল সতর্কতা: সৎ লেনদেনও, যেমন সত্যিকারের ভালো খবর, অস্বাভাবিক দেখাতে পারে। কিছু ভুল সতর্কতা আশা করুন।"],
+      "how.faq.eyebrow": "প্রশ্নোত্তর", "how.faq.title": "বিচারকদের সম্ভাব্য প্রশ্ন",
+      "how.q1": "DSE-র নজরদারি থেকে এটি কীভাবে আলাদা?",
+      "how.a1": "এক্সচেঞ্জ ও নিয়ন্ত্রক সংস্থার নজরদারি তদন্ত ও আইন প্রয়োগের জন্য, এবং তার কাজ ভেতরের। Fanush তার বিকল্প নয়। আমরা প্রকাশিত ডেটাকে বিনিয়োগকারী ও ব্রোকারেজ কমপ্লায়েন্সের জন্য একটি আগাম, সহজে পড়ার সংকেতে বদলাই, এবং কাউকে অভিযুক্ত করি না।",
+      "how.q2": "ডেটা কোথা থেকে আসে?",
+      "how.a2": "পরিকল্পিত পণ্যে: DSE-র প্রকাশিত দৈনিক দাম ও লেনদেন, সাথে ক্যাটাগরি, ফ্রি ফ্লোট ও আয়ের মতো কোম্পানির তথ্য। লেবেল দেওয়া উদাহরণ আসবে নিয়ন্ত্রক সংস্থার প্রকাশ্যে নথিভুক্ত ঘটনা থেকে। এই প্রোটোটাইপ শুধু কাল্পনিক নমুনা ডেটা ব্যবহার করে।",
+      "how.q3": "মানহানি কীভাবে এড়ান?",
+      "how.a3": "আমরা ঝুঁকির স্তর ও পরিসংখ্যানগত তথ্য দেখাই, “কারসাজিকারী” বা “প্রতারণা”-র মতো শব্দ কখনো নয়। সাধারণের পাতায় কোনো নামধরা কোম্পানিকে অভিযুক্ত করা হয় না, প্রতিটি পাতায় দাবিত্যাগ থাকে, এবং ব্রোকারেজের সতর্কতা কেউ ব্যবস্থা নেওয়ার আগে মানুষের যাচাইয়ের জন্য। কোম্পানির জন্য সংশোধনের পথ রাখার পরিকল্পনা আছে।",
+      "how.q4": "এটি কতটা নির্ভুল?",
+      "how.a4": "আমরা এখনো তা মাপিনি, এবং বানিয়ে কোনো সংখ্যা বলব না। প্রমাণিত ঘটনা এত কম বলে আমরা লিভ-ওয়ান-কেস-আউট পরীক্ষা করব এবং ধরা পড়া ঘটনা ও ভুল সতর্কতা দুটোই সততার সাথে জানাব। কিছু ভুল সতর্কতা আশা করুন।",
+      "how.q5": "আয় হবে কীভাবে?",
+      "how.a5": "সবার জন্য বিনামূল্যে মৌলিক ঝুঁকির স্কোর। বিনিয়োগকারীদের জন্য প্রিমিয়াম মাসে প্রায় ৳৯৯। ব্রোকারেজ হাউস কনসোল ও কমপ্লায়েন্স রিপোর্টের জন্য মাসে প্রায় ৳১০,০০০ থেকে দেবে। এগুলো প্রাথমিক অনুমান, ব্যবহারকারীদের সাথে যাচাই চলছে।",
 
       "dash.eyebrow": "বাজার ড্যাশবোর্ড · নমুনা ডেটা",
       "dash.title": "কেনার আগে জানুন, শেয়ারটিতে অস্বাভাবিকতা আছে কি না",
@@ -411,15 +547,64 @@
       "tm.res.again": "↺ আবার দেখুন",
       "tm.sample": "নমুনা ডেটা। চূড়ান্ত পণ্যে এখানে বাংলাদেশে নিয়ন্ত্রক সংস্থার প্রমাণিত ঐতিহাসিক ঘটনা ব্যবহার হবে।",
 
-      "br.title": "ব্রোকারেজ কনসোল",
-      "br.lead": "ক্লায়েন্টদের পোর্টফোলিও আপলোড করলে কোন ক্লায়েন্ট উচ্চ-ঝুঁকির শেয়ারে বেশি ঝুঁকিতে আছে, তা আগেই দেখা যায়। কমপ্লায়েন্স দল রিয়েল-টাইম সতর্কতা পায়।",
-      "br.k1": "আপলোড হওয়া ক্লায়েন্ট", "br.k2": "উচ্চ ঝুঁকিতে থাকা ক্লায়েন্ট", "br.k3": "আজ উচ্চ-ঝুঁকির শেয়ার",
-      "br.exposure": "ক্লায়েন্ট এক্সপোজার", "br.load": "নমুনা CSV লোড করুন", "br.loaded": "নমুনা লোড হয়েছে ✓",
-      "br.empty": "এখনো কোনো পোর্টফোলিও আপলোড হয়নি। \"নমুনা CSV লোড করুন\" চাপুন।",
-      "th.id": "আইডি", "th.name": "নাম", "th.stock": "শেয়ার", "th.share": "পোর্টফোলিওতে অংশ", "th.risk": "ঝুঁকি",
-      "br.sample": "নমুনা ক্লায়েন্ট, কাল্পনিক ডেটা।",
-      "br.alerts": "কমপ্লায়েন্স সতর্কতা", "br.report": "রিপোর্ট ডাউনলোড (PDF)",
-      "br.reportMsg": "প্রোটোটাইপ: চূড়ান্ত পণ্যে কমপ্লায়েন্স রিপোর্ট PDF হয়ে ডাউনলোড হবে।",
+      "bk.eyebrow": "ব্রোকারেজ হাউসের জন্য · নমুনা ডেটা",
+      "bk.title": "ব্রোকারেজ কনসোল",
+      "bk.lead": "ক্লায়েন্টদের পোর্টফোলিও আপলোড করলে কোন ক্লায়েন্ট উচ্চ-ঝুঁকির শেয়ারে বেশি ঝুঁকিতে আছে, তা আগেই দেখা যায়। কমপ্লায়েন্স দল রিয়েল-টাইম সতর্কতা পায়।",
+      "bk.firm": "স্যাম্পল সিকিউরিটিজ লিমিটেড", "bk.firm.tag": "কাল্পনিক নমুনা ব্রোকারেজ", "bk.officer": "কমপ্লায়েন্স অফিসার",
+      "bk.nav.aria": "কনসোলের অংশ",
+      "bk.tab.overview": "ওভারভিউ", "bk.tab.clients": "ক্লায়েন্ট", "bk.tab.alerts": "সতর্কতা", "bk.tab.reports": "রিপোর্ট",
+      "bk.top.report": "রিপোর্ট ডাউনলোড",
+      "bk.up.title": "পোর্টফোলিও CSV আপলোড", "bk.up.sub": "একটি .csv ফাইল এখানে টেনে আনুন, বা ক্লিক করে বেছে নিন",
+      "bk.up.sample": "নমুনা ডেটা লোড করুন", "bk.up.clear": "ডেটা মুছুন",
+      "bk.up.fmt": "কলাম: <code>client_id,name,stock,exposure_pct</code>। এই প্রোটোটাইপে শেয়ার অবশ্যই SMPL1 থেকে SMPL5-এর মধ্যে হতে হবে। উদাহরণ: <code>C-2001,Client X,SMPL1,25</code>",
+      "bk.up.priv": "শুধু আপনার ব্রাউজারেই প্রক্রিয়া হয়। কিছুই আপলোড বা কোথাও পাঠানো হয় না।",
+      "bk.src.none": "কোনো ডেটা লোড হয়নি", "bk.src.sample": "দেখানো হচ্ছে: নমুনা ডেটা", "bk.src.csv": "দেখানো হচ্ছে: {f}",
+      "bk.ok.sample": "নমুনা ডেটা লোড হয়েছে: {c} জন কাল্পনিক ক্লায়েন্টের {n}টি হোল্ডিং।",
+      "bk.ok.csv": "{f} থেকে {c} জন ক্লায়েন্টের {n}টি হোল্ডিং লোড হয়েছে।",
+      "bk.warn.skip": "{n}টি সারি বাদ গেছে। ঠিক করে আবার আপলোড করলে সেগুলোও যুক্ত হবে:",
+      "bk.err.type": "এটি CSV ফাইল বলে মনে হচ্ছে না। .csv দিয়ে শেষ হওয়া ফাইল বেছে নিন।",
+      "bk.err.size": "ফাইলটি ১ MB-এর চেয়ে বড়। ছোট ফাইল আপলোড করুন।",
+      "bk.err.read": "ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।",
+      "bk.err.empty": "ফাইলটি ফাঁকা।",
+      "bk.err.header": "কলাম নেই: {cols}। প্রথম সারি অবশ্যই এমন হতে হবে: client_id,name,stock,exposure_pct",
+      "bk.err.norows": "ফাইলে শুধু হেডার সারি আছে, কোনো ডেটা সারি নেই।",
+      "bk.err.many": "ফাইলে {max}টির বেশি সারি আছে। এই প্রোটোটাইপ সর্বোচ্চ {max}টি সারি নিতে পারে।",
+      "bk.err.none": "কোনো সঠিক সারি পাওয়া যায়নি, তাই কিছু লোড হয়নি:",
+      "bk.err.keep": "আপনার আগের ডেটা অপরিবর্তিত আছে।",
+      "bk.e.missing": "সারি {n}: একটি মান নেই।",
+      "bk.e.stock": "সারি {n}: “{s}” কোনো নমুনা শেয়ার নয় (SMPL1 থেকে SMPL5 ব্যবহার করুন)।",
+      "bk.e.exp": "সারি {n}: exposure_pct একটি সংখ্যা হতে হবে, যেমন ২৫।",
+      "bk.e.range": "সারি {n}: exposure_pct ০ থেকে ১০০-এর মধ্যে হতে হবে।",
+      "bk.e.long": "সারি {n}: client_id খুব লম্বা (সর্বোচ্চ ২৪ অক্ষর)।",
+      "bk.e.more": "…আরও {n}টি।",
+      "bk.k1": "আপলোড হওয়া ক্লায়েন্ট", "bk.k2": "উচ্চ ঝুঁকিতে থাকা ক্লায়েন্ট", "bk.k3": "উচ্চ-ঝুঁকির শেয়ারে হোল্ডিং", "bk.k4": "খোলা সতর্কতা",
+      "bk.donut.t": "ঝুঁকির স্তর অনুযায়ী ক্লায়েন্ট",
+      "bk.donut.aria": "ঝুঁকির স্তর অনুযায়ী ক্লায়েন্টের ডোনাট চার্ট: উচ্চ {h}, মাঝারি {m}, কম {l}।",
+      "bk.donut.c": "ক্লায়েন্ট",
+      "bk.donut.note": "ক্লায়েন্টের স্তর হলো তাঁর হাতে থাকা শেয়ারগুলোর মধ্যে সর্বোচ্চ ঝুঁকির স্তর।",
+      "bk.recent": "সাম্প্রতিক সতর্কতা", "bk.viewall": "সব সতর্কতা দেখুন",
+      "bk.cl.title": "ক্লায়েন্ট এক্সপোজার", "bk.search": "ক্লায়েন্ট খুঁজুন", "bk.search.ph": "আইডি, নাম বা শেয়ার দিয়ে খুঁজুন",
+      "bk.filter.aria": "ঝুঁকির স্তর অনুযায়ী ছাঁকুন", "bk.f.all": "সব",
+      "bk.count": "{b}টির মধ্যে {a}টি হোল্ডিং দেখানো হচ্ছে",
+      "bk.nomatch": "আপনার খোঁজ বা ফিল্টারের সাথে কোনো হোল্ডিং মেলেনি।",
+      "bk.empty": "এখনো কোনো পোর্টফোলিও নেই। ওভারভিউ ট্যাবে CSV আপলোড করুন বা “নমুনা ডেটা লোড করুন” চাপুন।",
+      "th.id": "আইডি", "th.name": "নাম", "th.stock": "শেয়ার", "th.exp": "এক্সপোজার", "th.risk": "ঝুঁকি",
+      "bk.al.title": "কমপ্লায়েন্স সতর্কতা",
+      "bk.al.empty": "এখনো কোনো সতর্কতা নেই। দেখতে একটি পোর্টফোলিও লোড করুন।",
+      "bk.al.note": "প্রোটোটাইপ: চূড়ান্ত পণ্যে এগুলো রিয়েল-টাইমে আসবে, এবং শুধু ব্রোকারেজের কমপ্লায়েন্স দলের কাছে।",
+      "bk.al.today": "আজ", "bk.al.k1": "শেয়ার সতর্কতা", "bk.al.k2": "ক্লায়েন্ট এক্সপোজার",
+      "bk.al.stock": "{id}-এর রেটিং “{lv}” (স্কোর {sc})। এই পোর্টফোলিওর {n}টি হোল্ডিংয়ে এটি আছে।",
+      "bk.al.hold": "{c} তাঁর পোর্টফোলিওর {x}% {id}-এ রেখেছেন, যার বর্তমান রেটিং “{lv}”।",
+      "bk.rp.title": "কমপ্লায়েন্স রিপোর্ট",
+      "bk.rp.sub": "এই কনসোলের ডেটার একটি ছাপার উপযোগী সারাংশ। ব্রাউজারের প্রিন্ট ডায়ালগ খুলবে: ডাউনলোড করতে “Save as PDF” বেছে নিন।",
+      "bk.rp.btn": "রিপোর্ট ডাউনলোড",
+      "bk.rp.empty": "আগে ডেটা লোড করুন, তারপর রিপোর্ট তৈরি হবে।",
+      "bk.rp.h": "Fanush কমপ্লায়েন্স রিপোর্ট", "bk.rp.date": "তৈরি: {d}",
+      "bk.rp.sum": "সারাংশ", "bk.rp.break": "ঝুঁকির স্তর অনুযায়ী ক্লায়েন্ট", "bk.rp.top": "যাচাইয়ের মতো হোল্ডিং (উচ্চ ও মাঝারি ঝুঁকি)",
+      "bk.rp.alerts": "সতর্কতা", "bk.rp.none": "কিছু নেই।",
+      "bk.rp.foot": "কাল্পনিক নমুনা ডেটা থেকে আপনার ব্রাউজারে তৈরি প্রোটোটাইপ রিপোর্ট। এটি বিনিয়োগ পরামর্শ নয়। ঝুঁকির সংকেত কোনো অন্যায়ের প্রমাণ নয়।",
+      "bk.rp.level": "ঝুঁকির স্তর", "bk.rp.n": "ক্লায়েন্ট",
+      "data.clients": ["ক্লায়েন্ট ক", "ক্লায়েন্ট খ", "ক্লায়েন্ট গ", "ক্লায়েন্ট ঘ", "ক্লায়েন্ট ঙ", "ক্লায়েন্ট চ", "ক্লায়েন্ট ছ", "ক্লায়েন্ট জ", "ক্লায়েন্ট ঝ", "ক্লায়েন্ট ঞ", "ক্লায়েন্ট ট", "ক্লায়েন্ট ঠ"],
 
       "data.SMPL1": { name: "নমুনা টেক্সটাইল লিমিটেড", cat: "Z (ঝুঁকিপূর্ণ)", eps: "ঋণাত্মক", reasons: [
         "দাম ১২ দিনে প্রায় দ্বিগুণ হয়েছে, অথচ একই সময়ে কোম্পানির তথ্যে কোনো বড় ইতিবাচক খবর নেই।",
@@ -432,11 +617,6 @@
       "data.SMPL3": { name: "নমুনা ফার্মাসিউটিক্যালস", cat: "A", eps: "ধনাত্মক", reasons: ["লেনদেন ও দামের ওঠানামা স্বাভাবিক সীমার মধ্যে।"] },
       "data.SMPL4": { name: "নমুনা সিরামিকস", cat: "A", eps: "ধনাত্মক", reasons: ["লেনদেন ও দামের ওঠানামা স্বাভাবিক সীমার মধ্যে।"] },
       "data.SMPL5": { name: "নমুনা ফুড অ্যান্ড বেভারেজ", cat: "B", eps: "ধনাত্মক", reasons: ["সাম্প্রতিক লেনদেন কিছুটা বেড়েছে; নজরে রাখার মতো।"] },
-      "data.clients": ["ক্লায়েন্ট ক", "ক্লায়েন্ট খ", "ক্লায়েন্ট গ", "ক্লায়েন্ট ঘ", "ক্লায়েন্ট ঙ"],
-      "data.alerts": [
-        { t: "আজ ১০:৪২", msg: "SMPL1: লেনদেনের পরিমাণ ২০ দিনের গড়ের ৭ গুণ ছাড়িয়েছে।" },
-        { t: "আজ ০৯:৫৫", msg: "SMPL1: দুইজন ক্লায়েন্টের পোর্টফোলিওর ৩০%-এর বেশি এই শেয়ারে।" },
-        { t: "গতকাল", msg: "SMPL2: টানা ৫ দিন স্বাভাবিকের চেয়ে বেশি লেনদেন।" }]
     }
   };
 
@@ -885,12 +1065,6 @@
       (lead ? '<p class="lead" data-reveal>' + lead + "</p>" : "") + "</header>";
   }
 
-  function stepsHtml() {
-    return '<div class="step"><b>' + num(1) + ".</b> " + t("step1") + "</div>" +
-      '<div class="step"><b>' + num(2) + ".</b> " + t("step2") + "</div>" +
-      '<div class="step"><b>' + num(3) + ".</b> " + t("step3") + "</div>";
-  }
-
   /* ---- Landing helpers ---- */
   var teaserTimer = null, teaserIO = null, teaserDone = false;
 
@@ -1052,13 +1226,90 @@
     startTeaser();
   }
 
-  /* #/how — Methodology (placeholder; built out in a later step) */
+  /* #/how — Methodology: planned pipeline, two-layer model, responsible AI, FAQ */
+  var faqOpen = {}; // FAQ items left open, kept across language switches
+
+  function svgIcon(paths, size) {
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths + "</svg>";
+  }
+
+  var PIPE_ICONS = [
+    ICONS.data,
+    '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+    '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+    ICONS.model,
+    '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8M12 18v3"/>'
+  ];
+  var RAI_ICONS = [
+    '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',                       // not advice
+    '<path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',          // not proof
+    '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6M4 4l16 16"/>', // no accusations
+    '<path d="M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.5"/>', // levels only
+    '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>'       // compliance only
+  ];
+
+  function pipeHtml() {
+    var out = "", i;
+    for (i = 1; i <= 6; i++) {
+      out += '<li class="pipe__node" style="--i:' + (i - 1) + '"><span class="pipe__icon" aria-hidden="true">' + svgIcon(PIPE_ICONS[i - 1], 26) + "</span>" +
+        '<span class="mono-label pipe__n">' + num(i) + "</span><h3>" + t("how.n" + i + ".t") + "</h3><p>" + t("how.n" + i + ".d") + "</p></li>";
+    }
+    return '<ol class="pipe" aria-label="' + esc(t("how.pipe.aria")) + '">' + out + "</ol>";
+  }
+
+  function leaveOneOutHtml() {
+    var i, cells = "";
+    for (i = 0; i < 6; i++) cells += '<span class="loo__c" style="--i:' + i + '">' + num(i + 1) + "</span>";
+    return '<div class="loo" role="img" aria-label="' + esc(t("how.v.aria")) + '"><div class="loo__row" aria-hidden="true">' + cells + "</div>" +
+      '<p class="loo__key" aria-hidden="true"><span><i class="loo__sw loo__sw--held"></i>' + t("how.v.held") + '</span><span><i class="loo__sw"></i>' + t("how.v.train") + "</span></p></div>";
+  }
+
+  function faqHtml() {
+    var out = "", i, open;
+    for (i = 1; i <= 5; i++) {
+      open = !!faqOpen[i];
+      out += '<div class="faq__item' + (open ? " is-open" : "") + '" data-reveal><h3 class="faq__h"><button class="faq__q" type="button" id="faq-q' + i + '" data-i="' + i + '" aria-expanded="' + open + '" aria-controls="faq-a' + i + '">' +
+        "<span>" + t("how.q" + i) + '</span><i class="faq__ico" aria-hidden="true"></i></button></h3>' +
+        '<div class="faq__a" id="faq-a' + i + '" role="region" aria-labelledby="faq-q' + i + '"><div><p>' + t("how.a" + i) + "</p></div></div></div>";
+    }
+    return '<div class="faq">' + out + "</div>";
+  }
+
   function how() {
-    page(
-      sectionHead(t("how.eyebrow"), t("how.title"), t("how.lead")) +
-      '<div class="card card--lg" data-reveal><h2 class="card__label">' + t("how.card") + '</h2><div class="stack">' + stepsHtml() + "</div>" +
-      '<hr class="divider-glow"><p class="note">' + t("how.soon") + "</p></div>", "mint"
-    );
+    var i, feats = "", rai = "";
+    for (i = 1; i <= 6; i++) feats += '<article class="card card--flat feat" data-reveal><h4>' + t("how.f" + i + ".t") + "</h4><p>" + t("how.f" + i + ".d") + "</p></article>";
+    for (i = 1; i <= 5; i++) rai += '<article class="card card--flat rai" data-reveal><span class="rai__ico" aria-hidden="true">' + svgIcon(RAI_ICONS[i - 1], 24) + "</span><h3>" + t("how.r" + i + ".t") + "</h3><p>" + t("how.r" + i + ".d") + "</p></article>";
+
+    app.innerHTML =
+      section("mint", sectionHead(t("how.eyebrow"), t("how.title"), t("how.lead")) +
+        '<div class="card card--lg card--flat" data-reveal><div class="card__bar"><h2 class="card__label">' + t("how.pipe.title") + '</h2><span class="tag">' + t("how.pipe.tag") + "</span></div>" +
+        pipeHtml() + '<p class="note">' + t("how.pipe.note") + "</p></div>") +
+
+      section("cream", lhead(t("how.m.eyebrow"), t("how.m.title"), t("how.m.lead")) +
+        '<div class="layers">' +
+        '<article class="card layer" data-reveal><p class="mono-label">' + t("how.m.l1.k") + "</p><h3>" + t("how.m.l1.t") + "</h3><p>" + t("how.m.l1.d") + "</p></article>" +
+        '<span class="layers__plus" aria-hidden="true">+</span>' +
+        '<article class="card layer" data-reveal><p class="mono-label">' + t("how.m.l2.k") + "</p><h3>" + t("how.m.l2.t") + "</h3><p>" + t("how.m.l2.d") + "</p></article></div>" +
+        '<p class="layers__out" data-reveal><span class="tag">' + t("how.m.out") + "</span></p>" +
+        '<h3 class="how-sub" data-reveal>' + t("how.f.title") + '</h3><div class="feats">' + feats + "</div>" +
+        '<div class="card val" data-reveal><div><h3>' + t("how.v.title") + "</h3><p>" + t("how.v.d") + "</p></div>" + leaveOneOutHtml() + "</div>" +
+        '<div class="rule" data-reveal><p class="rule__q">' + t("how.rule") + "</p><p>" + t("how.rule.d") + "</p></div>") +
+
+      section("mint", lhead(t("how.r.eyebrow"), t("how.r.title"), t("how.r.lead")) +
+        '<div class="rais">' + rai + "</div>" +
+        '<article class="card card--flat lim" data-reveal><h3 class="mono-label">' + t("how.lim.t") + "</h3>" + listHtml("how.lim") + "</article>") +
+
+      section("cream", lhead(t("how.faq.eyebrow"), t("how.faq.title")) + faqHtml());
+
+    $$(".faq__q", app).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = b.getAttribute("data-i"), open = b.getAttribute("aria-expanded") !== "true";
+        b.setAttribute("aria-expanded", String(open));
+        b.closest(".faq__item").classList.toggle("is-open", open);
+        faqOpen[i] = open;
+      });
+    });
   }
 
   /* ---- Dashboard + stock page helpers ---- */
@@ -1553,30 +1804,313 @@
     }
   }
 
-  /* #/brokerage — compliance console */
+  /* #/brokerage — compliance console (tabs: Overview, Clients, Alerts, Reports).
+     CSV is read with FileReader and parsed in the browser only; nothing is sent anywhere. */
+  var BK_ICONS = {
+    overview: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+    clients: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-5.5 6-5.5s6 1.9 6 5.5M16 5.2a3.2 3.2 0 010 5.6M18 14.8c1.8.6 3 2.2 3 5.2"/>',
+    alerts: '<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>',
+    reports: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>'
+  };
+  var SEV_ICONS = {
+    high: '<path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',
+    mid: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',
+    low: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l3 3 5-6"/>'
+  };
+  var BK_TABS = ["overview", "clients", "alerts", "reports"];
+
+  function bkSample() {
+    return D.clients.map(function (c, i) { return { id: c.id, i: i, sample: true, stock: c.stock, exp: c.exposure, level: byId(c.stock).level }; });
+  }
+  function bkName(r) { return r.sample ? t("data.clients")[r.i] : r.name; }
+  function bkPct(v) { return num(v, v % 1 ? 1 : 0) + "%"; }
+  function sevIcon(l) { return '<span class="bk-ico bk-ico--' + l + '" aria-hidden="true">' + svgIcon(SEV_ICONS[l], 20) + "</span>"; }
+
+  /** Minimal CSV parser: quoted fields, "" escapes, CRLF, BOM. Returns an array of rows (arrays of strings). */
+  function parseCsv(text) {
+    var rows = [], row = [], f = "", q = false, i, c;
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    function endRow() { row.push(f); f = ""; if (row.length > 1 || row[0].trim() !== "") rows.push(row); row = []; }
+    for (i = 0; i < text.length; i++) {
+      c = text.charAt(i);
+      if (q) {
+        if (c === '"') { if (text.charAt(i + 1) === '"') { f += '"'; i++; } else q = false; } else f += c;
+      } else if (c === '"' && f === "") q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text.charAt(i + 1) === "\n") i++; endRow(); }
+      else f += c;
+    }
+    if (f !== "" || row.length) endRow();
+    return rows;
+  }
+
+  /** Remember a message (as translation keys, so it re-translates on language switch). */
+  function bkMsg(type, lines, list) { bk.msg = { type: type, lines: lines, list: list || [] }; }
+  function bkErr(key, vars, list) {
+    var lines = [[key, vars || {}]];
+    if (bk.data) lines.push(["bk.err.keep", {}]);
+    bkMsg("err", lines, list);
+  }
+
+  function bkIngest(text, file) {
+    var rows = parseCsv(text), need = ["client_id", "name", "stock", "exposure_pct"], ix = {}, miss = [], valid = [], errs = [], ids = {}, i, r, n, id, nm, st, raw, ex, head, fname = esc(file.slice(0, 40));
+    if (!rows.length) return bkErr("bk.err.empty");
+    head = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+    need.forEach(function (c) { var k = head.indexOf(c); if (k < 0) miss.push(c); else ix[c] = k; });
+    if (miss.length) return bkErr("bk.err.header", { cols: miss.join(", ") });
+    if (rows.length < 2) return bkErr("bk.err.norows");
+    if (rows.length - 1 > BK_MAX) return bkErr("bk.err.many", { max: num(BK_MAX, 0, true) });
+    for (i = 1; i < rows.length; i++) {
+      r = rows[i]; n = num(i + 1); // row number as seen in a spreadsheet (header = row 1)
+      id = (r[ix.client_id] || "").trim(); nm = (r[ix.name] || "").trim();
+      st = (r[ix.stock] || "").trim().toUpperCase(); raw = (r[ix.exposure_pct] || "").trim();
+      if (!id || !nm || !st || !raw) errs.push(["bk.e.missing", { n: n }]);
+      else if (id.length > 24) errs.push(["bk.e.long", { n: n }]);
+      else if (!byId(st)) errs.push(["bk.e.stock", { n: n, s: esc(st.slice(0, 16)) }]);
+      else if (!/^\d+(\.\d+)?%?$/.test(raw)) errs.push(["bk.e.exp", { n: n }]);
+      else {
+        ex = parseFloat(raw);
+        if (ex > 100) errs.push(["bk.e.range", { n: n }]);
+        else { valid.push({ id: id, name: nm.slice(0, 40), stock: st, exp: Math.round(ex * 10) / 10, level: byId(st).level }); ids[id] = 1; }
+      }
+    }
+    if (errs.length > 5) { n = errs.length - 5; errs = errs.slice(0, 5); errs.push(["bk.e.more", { n: num(n) }]); }
+    if (!valid.length) return bkErr("bk.err.none", {}, errs);
+    bk.data = valid; bk.src = "csv"; bk.file = file.slice(0, 40); bk.tab = "overview";
+    var ok = ["bk.ok.csv", { n: num(valid.length), c: num(Object.keys(ids).length), f: fname }];
+    if (errs.length) bkMsg("warn", [ok, ["bk.warn.skip", { n: num(rows.length - 1 - valid.length) }]], errs);
+    else bkMsg("ok", [ok]);
+  }
+
+  function bkStats(rows) {
+    var m = {}, c = { high: 0, mid: 0, low: 0 }, flagged = 0;
+    rows.forEach(function (r) {
+      if (!m[r.id] || BK_RANK[r.level] > BK_RANK[m[r.id]]) m[r.id] = r.level;
+      if (r.level === "high") flagged++;
+    });
+    Object.keys(m).forEach(function (k) { c[m[k]]++; });
+    return { clients: c.high + c.mid + c.low, c: c, flagged: flagged };
+  }
+
+  /** Alerts derived from the loaded portfolio and today's stock risk. */
+  function bkAlerts(rows) {
+    var out = [], seen = {};
+    rows.forEach(function (r) { seen[r.stock] = (seen[r.stock] || 0) + 1; });
+    D.stocks.forEach(function (s) {
+      if (seen[s.id] && s.level !== "low") out.push({ level: s.level, k: 1, ex: 100, text: t("bk.al.stock", { id: s.id, lv: t("lv." + s.level), sc: num(s.score), n: num(seen[s.id]) }) });
+    });
+    rows.forEach(function (r) {
+      if (r.level !== "low" && r.exp >= 25) out.push({ level: r.level, k: 2, ex: r.exp, text: t("bk.al.hold", { c: esc(bkName(r)), x: bkPct(r.exp).replace("%", ""), id: r.stock, lv: t("lv." + r.level) }) });
+    });
+    out.sort(function (a, b) { return BK_RANK[b.level] - BK_RANK[a.level] || a.k - b.k || b.ex - a.ex; });
+    return out.slice(0, 12);
+  }
+
+  function feedHtml(list) {
+    if (!list.length) return '<p class="note">' + t("bk.al.empty") + "</p>";
+    return '<ul class="bk-feed">' + list.map(function (a, i) {
+      return '<li class="bk-alert bk-alert--' + a.level + '" style="--i:' + i + '">' + sevIcon(a.level) +
+        '<div class="bk-alert__body"><div class="bk-alert__t">' + a.text + '</div><div class="bk-alert__m">' + t("bk.al.today") + " · " + t("bk.al.k" + a.k) + "</div></div>" + badge(a.level) + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  function donutHtml(st) {
+    var segs = "", acc = 0, total = st.clients;
+    if (!total) segs = '<circle class="bk-seg bk-seg--none" cx="70" cy="70" r="52" pathLength="100"/>';
+    else ["high", "mid", "low"].forEach(function (l) {
+      if (!st.c[l]) return;
+      var p = st.c[l] / total * 100, len = p === 100 ? 100 : Math.max(p - 1.2, 0.5);
+      segs += '<circle class="bk-seg bk-seg--' + l + '" cx="70" cy="70" r="52" pathLength="100" stroke-dasharray="' + len.toFixed(2) + ' 100" stroke-dashoffset="' + (-acc).toFixed(2) + '"/>';
+      acc += p;
+    });
+    var label = t("bk.donut.aria", { h: num(st.c.high), m: num(st.c.mid), l: num(st.c.low) });
+    return '<div class="bk-donut"><svg viewBox="0 0 140 140" width="168" height="168" role="img" aria-label="' + esc(label) + '" focusable="false"><g transform="rotate(-90 70 70)">' + segs + "</g>" +
+      '<text x="70" y="68" text-anchor="middle" class="bk-donut__n">' + num(total) + '</text><text x="70" y="88" text-anchor="middle" class="bk-donut__l">' + t("bk.donut.c") + "</text></svg>" +
+      '<ul class="bk-legend">' + ["high", "mid", "low"].map(function (l) {
+        return '<li><i class="bk-sw bk-sw--' + l + '" aria-hidden="true"></i><span>' + t("lv." + l) + "</span><b>" + num(st.c[l]) + "</b></li>";
+      }).join("") + "</ul></div>";
+  }
+
+  /* ---- Clients table (filter, search, sort); repainted in place so the search box keeps focus ---- */
+  function bkView() {
+    var rows = bk.data || [], q = bk.q.trim().toLowerCase(), s = bk.sort;
+    var list = rows.filter(function (r) {
+      return (bk.flt === "all" || r.level === bk.flt) && (!q || (r.id + " " + bkName(r) + " " + r.stock).toLowerCase().indexOf(q) > -1);
+    });
+    list.sort(function (a, b) {
+      var x, y, c;
+      if (s.k === "id") { x = a.id; y = b.id; }
+      else if (s.k === "name") { x = bkName(a).toLowerCase(); y = bkName(b).toLowerCase(); }
+      else if (s.k === "stock") { x = a.stock; y = b.stock; }
+      else if (s.k === "exp") { x = a.exp; y = b.exp; }
+      else { x = BK_RANK[a.level]; y = BK_RANK[b.level]; }
+      c = x < y ? -1 : x > y ? 1 : 0;
+      if (!c && s.k === "level") c = a.exp - b.exp;
+      if (!c) c = a.id < b.id ? -1 : 1;
+      return c * s.d;
+    });
+    return { list: list, total: rows.length };
+  }
+
+  function bkPaintTable() {
+    var tb = $("#bk-tbody");
+    if (!tb) return;
+    var v = bkView();
+    tb.innerHTML = v.list.length ? v.list.map(function (r) {
+      return '<tr class="' + (r.level === "high" ? "is-high" : "") + '"><td>' + esc(r.id) + "</td><td>" + esc(bkName(r)) + '</td><td><a href="#/stock/' + r.stock + '">' + r.stock + '</a></td><td class="bk-num">' + bkPct(r.exp) + "</td><td>" + badge(r.level) + "</td></tr>";
+    }).join("") : '<tr><td colspan="5" class="note">' + t(bk.data ? "bk.nomatch" : "bk.empty") + "</td></tr>";
+    $$("#bk-thead th").forEach(function (th) {
+      var k = th.getAttribute("data-k");
+      th.setAttribute("aria-sort", bk.sort.k === k ? (bk.sort.d > 0 ? "ascending" : "descending") : "none");
+    });
+    $$("#bk-chips .chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c.getAttribute("data-f") === bk.flt)); });
+    $("#bk-count").textContent = bk.data ? t("bk.count", { a: num(v.list.length), b: num(v.total) }) : "";
+  }
+
+  function bkReportHtml() {
+    if (!bk.data) return '<p class="note">' + t("bk.rp.empty") + "</p>";
+    var st = bkStats(bk.data), al = bkAlerts(bk.data);
+    var review = bk.data.filter(function (r) { return r.level !== "low"; }).sort(function (a, b) { return BK_RANK[b.level] - BK_RANK[a.level] || b.exp - a.exp; }).slice(0, 20);
+    var src = bk.src === "csv" ? t("bk.src.csv", { f: esc(bk.file) }) : t("bk.src.sample");
+    function kv(k, v) { return "<tr><th scope=\"row\">" + t(k) + "</th><td>" + num(v) + "</td></tr>"; }
+    return '<article class="report" id="bk-report"><p class="mono-label">Fanush · ' + t("bk.firm") + "</p><h3>" + t("bk.rp.h") + "</h3>" +
+      '<p class="report__meta">' + t("bk.rp.date", { d: fmtDate(new Date()) }) + " · " + src + "</p>" +
+      "<h4>" + t("bk.rp.sum") + "</h4><table>" + kv("bk.k1", st.clients) + kv("bk.k2", st.c.high) + kv("bk.k3", st.flagged) + kv("bk.k4", al.length) + "</table>" +
+      "<h4>" + t("bk.rp.break") + '</h4><table><thead><tr><th scope="col">' + t("bk.rp.level") + '</th><th scope="col">' + t("bk.rp.n") + "</th></tr></thead><tbody>" +
+      ["high", "mid", "low"].map(function (l) { return "<tr><td>" + t("lv." + l) + "</td><td>" + num(st.c[l]) + "</td></tr>"; }).join("") + "</tbody></table>" +
+      "<h4>" + t("bk.rp.top") + "</h4>" + (review.length ? '<table><thead><tr><th scope="col">' + t("th.id") + '</th><th scope="col">' + t("th.name") + '</th><th scope="col">' + t("th.stock") + '</th><th scope="col">' + t("th.exp") + '</th><th scope="col">' + t("th.risk") + "</th></tr></thead><tbody>" +
+        review.map(function (r) { return "<tr><td>" + esc(r.id) + "</td><td>" + esc(bkName(r)) + "</td><td>" + r.stock + "</td><td>" + bkPct(r.exp) + "</td><td>" + t("lv." + r.level) + "</td></tr>"; }).join("") + "</tbody></table>" : "<p>" + t("bk.rp.none") + "</p>") +
+      "<h4>" + t("bk.rp.alerts") + "</h4>" + (al.length ? "<ul>" + al.map(function (a) { return "<li><strong>" + t("lv." + a.level) + ".</strong> " + a.text + "</li>"; }).join("") + "</ul>" : "<p>" + t("bk.rp.none") + "</p>") +
+      '<p class="report__foot">' + t("bk.rp.foot") + "</p></article>";
+  }
+
+  function bkMsgHtml() {
+    var m = bk.msg;
+    if (!m) return "";
+    return '<div class="bk-msg bk-msg--' + m.type + '" id="bk-msg" role="' + (m.type === "err" ? "alert" : "status") + '" tabindex="-1">' +
+      m.lines.map(function (l, i) { return "<p" + (i === 0 ? ' class="bk-msg__h"' : "") + ">" + t(l[0], l[1]) + "</p>"; }).join("") +
+      (m.list.length ? "<ul>" + m.list.map(function (l) { return "<li>" + t(l[0], l[1]) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+  }
+
+  function bkSelectTab(id, focus) {
+    bk.tab = id;
+    $$(".bk__tab").forEach(function (b) {
+      var on = b.getAttribute("data-t") === id;
+      b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    $$(".bk__panel").forEach(function (p) {
+      var on = p.id === "bk-p-" + id;
+      p.hidden = !on;
+      if (on) startCounters(p);
+    });
+  }
+
+  /** Reports tab -> browser print dialog; a print stylesheet shows only the report ("Save as PDF" to download). */
+  function bkPrint() {
+    bkSelectTab("reports", false);
+    if (bk.data) setTimeout(function () { window.print(); }, 80);
+  }
+
+  function bkRefresh(focusMsg) {
+    render({ silent: true });
+    var m = focusMsg && $("#bk-msg");
+    if (m) m.focus();
+  }
+
+  function bkFile(file) {
+    if (!file) return;
+    if (!/\.csv$/i.test(file.name) && !/csv/i.test(file.type)) { bkErr("bk.err.type"); bkRefresh(true); return; }
+    if (file.size > 1048576) { bkErr("bk.err.size"); bkRefresh(true); return; }
+    var fr = new FileReader();
+    fr.onload = function () { bkIngest(String(fr.result), file.name); bkRefresh(true); };
+    fr.onerror = function () { bkErr("bk.err.read"); bkRefresh(true); };
+    fr.readAsText(file);
+  }
+
   function brokerage() {
-    var cn = t("data.clients"), al = t("data.alerts");
-    var body = brokerLoaded ? D.clients.map(function (c, i) {
-      return "<tr><td>" + c.id + "</td><td>" + esc(cn[i]) + "</td><td>" + c.stock + "</td><td>" + num(c.exposure) + "%</td><td>" + badge(c.level) + "</td></tr>";
-    }).join("") : '<tr><td colspan="5" class="note">' + t("br.empty") + "</td></tr>";
-    var hi = brokerLoaded ? D.clients.filter(function (c) { return c.level === "high"; }).length : 0;
-    var hiStocks = D.stocks.filter(function (s) { return s.level === "high"; }).length;
+    var has = !!bk.data, rows = bk.data || [], st = bkStats(rows), al = bkAlerts(rows);
+    function kpi(v, key, cls) { return '<div class="bk-kpi' + (cls || "") + '"><span class="bk-kpi__v" data-countup="' + v + '">' + num(v) + '</span><span class="bk-kpi__l">' + t(key) + "</span></div>"; }
+    var tabs = BK_TABS.map(function (id) {
+      return '<button class="bk__tab" type="button" role="tab" id="bk-t-' + id + '" data-t="' + id + '" aria-controls="bk-p-' + id + '" aria-selected="' + (bk.tab === id) + '" tabindex="' + (bk.tab === id ? 0 : -1) + '">' +
+        svgIcon(BK_ICONS[id], 20) + "<span>" + t("bk.tab." + id) + "</span>" + (id === "alerts" && al.length ? '<span class="n">' + num(al.length) + "</span>" : "") + "</button>";
+    }).join("");
+    function panel(id, html) { return '<section class="bk__panel" role="tabpanel" id="bk-p-' + id + '" aria-labelledby="bk-t-' + id + '" tabindex="0"' + (bk.tab === id ? "" : " hidden") + ">" + html + "</section>"; }
+    var chips = ["all", "high", "mid", "low"].map(function (f) {
+      var n = f === "all" ? rows.length : rows.filter(function (r) { return r.level === f; }).length;
+      return '<button class="chip" type="button" data-f="' + f + '" aria-pressed="false">' + t(f === "all" ? "bk.f.all" : "lv." + f) + " · " + num(n) + "</button>";
+    }).join("");
+    var cols = [["id", "th.id"], ["name", "th.name"], ["stock", "th.stock"], ["exp", "th.exp"], ["level", "th.risk"]];
+
+    var overview =
+      '<div class="bk-card"><div class="bk-drop" id="bk-drop"><input class="bk-file" id="bk-file" type="file" accept=".csv,text/csv" aria-labelledby="bk-up-t" aria-describedby="bk-fmt bk-priv">' +
+      '<div class="bk-drop__in"><span class="bk-drop__ico" aria-hidden="true">' + svgIcon(BK_ICONS.upload, 26) + '</span><div><strong id="bk-up-t">' + t("bk.up.title") + '</strong><span class="bk-drop__sub">' + t("bk.up.sub") + "</span></div></div></div>" +
+      '<div class="bk-actions"><button class="btn" type="button" id="bk-sample">' + t("bk.up.sample") + "</button>" +
+      (has ? '<button class="btn btn--ghost" type="button" id="bk-clear">' + t("bk.up.clear") + "</button>" : "") +
+      '<span class="bk-src">' + (has ? t(bk.src === "csv" ? "bk.src.csv" : "bk.src.sample", { f: esc(bk.file) }) : t("bk.src.none")) + "</span></div>" +
+      '<p class="note" id="bk-fmt">' + t("bk.up.fmt") + '</p><p class="bk-priv" id="bk-priv">' + svgIcon(BK_ICONS.lock, 18) + "<span>" + t("bk.up.priv") + "</span></p>" + bkMsgHtml() + "</div>" +
+      '<div class="bk-kpis">' + kpi(st.clients, "bk.k1") + kpi(st.c.high, "bk.k2", " bk-kpi--high") + kpi(st.flagged, "bk.k3") + kpi(al.length, "bk.k4") + "</div>" +
+      '<div class="bk-two"><div class="bk-card"><h2 class="bk-h2">' + t("bk.donut.t") + "</h2>" + donutHtml(st) + '<p class="note">' + t("bk.donut.note") + "</p></div>" +
+      '<div class="bk-card"><div class="bk__h"><h2 class="bk-h2">' + t("bk.recent") + "</h2>" + (al.length > 3 ? '<button class="btn btn--ghost btn--sm" type="button" id="bk-all">' + t("bk.viewall") + "</button>" : "") + "</div>" + feedHtml(al.slice(0, 3)) + "</div></div>";
+
+    var clients =
+      '<div class="bk-card"><div class="bk__h"><h2 class="bk-h2">' + t("bk.cl.title") + "</h2></div>" +
+      '<div class="bk-tools"><input class="input" id="bk-q" type="search" value="' + esc(bk.q) + '" placeholder="' + esc(t("bk.search.ph")) + '" aria-label="' + esc(t("bk.search")) + '" autocomplete="off">' +
+      '<div class="bk-chips" id="bk-chips" role="group" aria-label="' + esc(t("bk.filter.aria")) + '">' + chips + "</div></div>" +
+      '<div class="table-wrap"><table class="bk-table"><thead id="bk-thead"><tr>' + cols.map(function (c) {
+        return '<th scope="col" data-k="' + c[0] + '" aria-sort="none"><button class="bk-sort" type="button" data-k="' + c[0] + '">' + t(c[1]) + "</button></th>";
+      }).join("") + '</tr></thead><tbody id="bk-tbody"></tbody></table></div>' +
+      '<p class="note" id="bk-count" role="status" aria-live="polite"></p></div>';
+
+    var alerts = '<div class="bk-card"><div class="bk__h"><h2 class="bk-h2">' + t("bk.al.title") + "</h2></div>" + feedHtml(al) + '<p class="note">' + t("bk.al.note") + "</p></div>";
+
+    var reports = '<div class="bk-card"><div class="bk__h bk-noprint"><h2 class="bk-h2">' + t("bk.rp.title") + '</h2><button class="btn" type="button" id="bk-print">' + t("bk.rp.btn") + '</button></div><p class="note bk-noprint">' + t("bk.rp.sub") + "</p>" + bkReportHtml() + "</div>";
+
     page(
-      '<header class="section-head"><h1 class="section-title" data-split>' + t("br.title") + '</h1><p class="lead" data-reveal>' + t("br.lead") + "</p></header>" +
-      '<div class="grid g3">' +
-      '<div class="stat" data-reveal><span class="stat__value">' + num(brokerLoaded ? D.clients.length : 0) + '</span><span class="stat__label">' + t("br.k1") + "</span></div>" +
-      '<div class="stat" data-reveal><span class="stat__value" style="color:var(--high)">' + num(hi) + '</span><span class="stat__label">' + t("br.k2") + "</span></div>" +
-      '<div class="stat" data-reveal><span class="stat__value">' + num(hiStocks) + '</span><span class="stat__label">' + t("br.k3") + "</span></div></div>" +
-      '<div class="grid g2" style="margin-top:var(--space-4)"><section class="card" data-reveal><div class="ctrl" style="margin-top:0"><h2 style="margin:0">' + t("br.exposure") + "</h2>" +
-      '<button class="btn btn--plain" id="up" type="button" style="margin-left:auto">' + t(brokerLoaded ? "br.loaded" : "br.load") + "</button></div>" +
-      '<div class="table-wrap"><table><thead><tr><th scope="col">' + t("th.id") + '</th><th scope="col">' + t("th.name") + '</th><th scope="col">' + t("th.stock") + '</th><th scope="col">' + t("th.share") + '</th><th scope="col">' + t("th.risk") + "</th></tr></thead><tbody>" + body + "</tbody></table></div>" +
-      '<p class="note">' + t("br.sample") + "</p></section>" +
-      '<aside class="card" data-reveal><h2>' + t("br.alerts") + '</h2><div class="list">' +
-      D.alerts.map(function (a, i) { return '<div class="row"><div><div class="t">' + esc(al[i].msg) + '</div><div class="s">' + esc(al[i].t) + "</div></div>" + badge(a.level) + "</div>"; }).join("") +
-      '</div><div class="ctrl"><button class="btn btn--ghost" id="rp" type="button">' + t("br.report") + '</button></div><p class="note" id="rm" role="status"></p></aside></div>'
+      sectionHead(t("bk.eyebrow"), t("bk.title"), t("bk.lead")) +
+      '<div class="bk" data-reveal><div class="bk__top"><div class="bk__firm"><span class="bk__mono" aria-hidden="true">SS</span><div><b>' + t("bk.firm") + "</b><small>" + t("bk.firm.tag") + '</small></div></div>' +
+      '<div class="bk__top-r"><button class="btn btn--plain" type="button" id="bk-top-report">' + t("bk.top.report") + '</button><div class="bk__user"><span class="bk__ava" aria-hidden="true">CO</span><span class="bk__role">' + t("bk.officer") + "</span></div></div></div>" +
+      '<div class="bk__body"><div class="bk__side" role="tablist" aria-orientation="vertical" id="bk-tabs" aria-label="' + esc(t("bk.nav.aria")) + '">' + tabs + "</div>" +
+      '<div class="bk__main">' + panel("overview", overview) + panel("clients", clients) + panel("alerts", alerts) + panel("reports", reports) + "</div></div></div>"
     );
-    $("#up").addEventListener("click", function () { brokerLoaded = true; render({ silent: true }); });
-    $("#rp").addEventListener("click", function () { $("#rm").textContent = t("br.reportMsg"); });
+
+    bkPaintTable();
+
+    $("#bk-tabs").addEventListener("click", function (e) { var b = e.target.closest(".bk__tab"); if (b) bkSelectTab(b.getAttribute("data-t"), false); });
+    $("#bk-tabs").addEventListener("keydown", function (e) {
+      var k = e.key, i = BK_TABS.indexOf(bk.tab), n = BK_TABS.length;
+      if (k === "ArrowDown" || k === "ArrowRight") i = (i + 1) % n;
+      else if (k === "ArrowUp" || k === "ArrowLeft") i = (i + n - 1) % n;
+      else if (k === "Home") i = 0; else if (k === "End") i = n - 1; else return;
+      e.preventDefault(); bkSelectTab(BK_TABS[i], true);
+    });
+    $("#bk-file").addEventListener("change", function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; bkFile(f); });
+    var drop = $("#bk-drop");
+    ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-over"); }); });
+    ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("is-over"); }); });
+    drop.addEventListener("drop", function (e) { bkFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+    $("#bk-sample").addEventListener("click", function () {
+      bk.data = bkSample(); bk.src = "sample"; bk.file = "";
+      bkMsg("ok", [["bk.ok.sample", { n: num(bk.data.length), c: num(bkStats(bk.data).clients) }]]);
+      bkRefresh(true);
+    });
+    var clr = $("#bk-clear");
+    if (clr) clr.addEventListener("click", function () { bk.data = null; bk.src = ""; bk.file = ""; bk.msg = null; bk.q = ""; bk.flt = "all"; bkRefresh(false); });
+    var all = $("#bk-all");
+    if (all) all.addEventListener("click", function () { bkSelectTab("alerts", true); });
+    $("#bk-q").addEventListener("input", function (e) { bk.q = e.target.value; bkPaintTable(); });
+    $("#bk-chips").addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (c) { bk.flt = c.getAttribute("data-f"); bkPaintTable(); } });
+    $("#bk-thead").addEventListener("click", function (e) {
+      var b = e.target.closest(".bk-sort");
+      if (!b) return;
+      var k = b.getAttribute("data-k");
+      bk.sort = bk.sort.k === k ? { k: k, d: -bk.sort.d } : { k: k, d: k === "level" || k === "exp" ? -1 : 1 };
+      bkPaintTable();
+    });
+    $("#bk-top-report").addEventListener("click", bkPrint);
+    $("#bk-print").addEventListener("click", bkPrint);
   }
 
   /* ======================================================================

@@ -80,17 +80,20 @@
 
   // ব্রোকারেজ কনসোলের নমুনা ক্লায়েন্ট (কাল্পনিক নাম ও সংখ্যা)
   var clients = [
-    { id: "C-1041", name: "ক্লায়েন্ট ক", exposure: 42, stock: "SMPL1", level: "high" },
-    { id: "C-1187", name: "ক্লায়েন্ট খ", exposure: 31, stock: "SMPL1", level: "high" },
-    { id: "C-0932", name: "ক্লায়েন্ট গ", exposure: 18, stock: "SMPL2", level: "mid" },
-    { id: "C-1203", name: "ক্লায়েন্ট ঘ", exposure: 9, stock: "SMPL5", level: "mid" },
-    { id: "C-0775", name: "ক্লায়েন্ট ঙ", exposure: 4, stock: "SMPL3", level: "low" }
+    { id: "C-1041", exposure: 42, stock: "SMPL1" },
+    { id: "C-1187", exposure: 31, stock: "SMPL1" },
+    { id: "C-0932", exposure: 18, stock: "SMPL2" },
+    { id: "C-1203", exposure: 9, stock: "SMPL5" },
+    { id: "C-0775", exposure: 4, stock: "SMPL3" },
+    { id: "C-1310", exposure: 26, stock: "SMPL1" },
+    { id: "C-1022", exposure: 14, stock: "SMPL2" },
+    { id: "C-0851", exposure: 22, stock: "SMPL4" },
+    { id: "C-1274", exposure: 11, stock: "SMPL5" },
+    { id: "C-0690", exposure: 35, stock: "SMPL3" },
+    { id: "C-1156", exposure: 7, stock: "SMPL1" },
+    { id: "C-0988", exposure: 16, stock: "SMPL4" }
   ];
-  var alerts = [
-    { t: "আজ ১০:৪২", msg: "SMPL1: লেনদেনের পরিমাণ ২০ দিনের গড়ের ৭ গুণ ছাড়িয়েছে।", level: "high" },
-    { t: "আজ ০৯:৫৫", msg: "SMPL1: দুইজন ক্লায়েন্টের পোর্টফোলিওর ৩০%-এর বেশি এই শেয়ারে।", level: "high" },
-    { t: "গতকাল", msg: "SMPL2: টানা ৫ দিন স্বাভাবিকের চেয়ে বেশি লেনদেন।", level: "mid" }
-  ];
+  // নাম ভাষা অনুযায়ী app.js-এর T["data.clients"]-এ (একই ক্রমে)
 
-  window.FANUSH = { stocks: stocks, history: history, clients: clients, alerts: alerts };
+  window.FANUSH = { stocks: stocks, history: history, clients: clients };
 })();

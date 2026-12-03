@@ -69,11 +69,66 @@
 
       "lv.low": "Low risk", "lv.mid": "Medium risk", "lv.high": "High risk",
 
-      "land.eyebrow": "Early warning · Dhaka Stock Exchange",
-      "land.title": "See the risk before the price <em class=\"accent\">falls</em>",
-      "land.lead": "Fanush reads daily price and volume patterns and raises a plain-language risk signal when trading looks abnormal.",
-      "land.cta1": "Open dashboard", "land.cta2": "Try the Time Machine",
-      "land.s1": "Sample stocks", "land.s2": "Days of history per stock", "land.s3": "Languages",
+      "land.eyebrow": "Know before the crash · Fintech · SDG 10.5",
+      "land.title": "Know <em class=\"accent\">before</em> the crash, not after.",
+      "land.lead": "Fanush reads daily DSE price and volume data and raises a plain-language risk signal when trading looks abnormal, so small investors are not the last to know.",
+      "land.cta1": "Open dashboard", "land.cta2": "Watch the Time Machine",
+      "land.pill1": "Daily DSE data", "land.pill2": "Explainable risk scores", "land.pill3": "English & বাংলা",
+      "land.pv.aria": "Preview of a risk card for the sample stock SMPL1",
+      "land.pv.label": "Risk card preview", "land.pv.score": "Risk score",
+      "land.pv.spark": "SMPL1 price, last 30 days", "land.pv.note": "Sample data · not a real company",
+      "land.tk.aria": "Sample stocks with today's change and risk level",
+
+      "land.p.eyebrow": "The problem",
+      "land.p.title": "Penalties arrive after the damage is done",
+      "land.p.pre": "Tk ", "land.p.crore": " crore", "land.p.lakh": " lakh",
+      "land.p1": "fined on market manipulators in about 1.5 years",
+      "land.p2": "collected so far",
+      "land.p3": "BO accounts, July 2016 → FY2025-26",
+      "land.p.src1": "The Daily Star, Mar 2026", "land.p.src2": "CDBL data via The Daily Star, 2026",
+      "land.p.line": "Regulator surveillance is internal. Retail investors get no early signal.",
+
+      "land.h.eyebrow": "How it works",
+      "land.h.title": "From raw data to a reason you can read",
+      "land.h1.t": "Data", "land.h1.d": "Daily price, volume and company data from the DSE.",
+      "land.h2.t": "Model", "land.h2.d": "Anomaly detection plus a model trained on regulator-proven manipulation cases.",
+      "land.h3.t": "Explanation", "land.h3.d": "Plain-language reasons, in English or Bangla.",
+      "land.h.note": "The model decides the score; a language model only explains it.",
+
+      "land.tm.eyebrow": "Time Machine",
+      "land.tm.title": "Replay a pump and crash, and see the warning first",
+      "land.tm.lead": "In this sample event the price climbs sharply and then collapses. Fanush would have raised its signal days before the peak.",
+      "land.tm.cta": "Open the Time Machine",
+      "land.tm.cap": "Sample event · signal on day {d}, price peak on day {p}, {n} days later.",
+      "land.tm.label": "Animated chart of a sample pump and crash with the Fanush signal before the peak",
+
+      "land.w.eyebrow": "Who it is for",
+      "land.w.title": "Made for investors and the brokers who serve them",
+      "land.w1.l": "Retail investors",
+      "land.w1.items": ["Search any stock", "See a clear risk score", "Read the reasons in plain language", "Keep a watchlist", "Get alerts when risk rises"],
+      "land.w1.cta": "Open dashboard",
+      "land.w2.l": "Brokerage houses",
+      "land.w2.items": ["Upload client portfolios", "See client exposure to high-risk stocks", "Receive compliance alerts", "Download reports"],
+      "land.w2.cta": "Open brokerage console",
+
+      "land.pr.eyebrow": "Pricing",
+      "land.pr.title": "Simple plans, honest estimates",
+      "land.pr.note": "Initial estimates — being validated with users",
+      "land.pr.free": "Free", "land.pr.free.p": "Free",
+      "land.pr.free.items": ["Basic risk scores", "English & বাংলা"],
+      "land.pr.pro": "Premium", "land.pr.pro.per": "/month",
+      "land.pr.pro.items": ["Everything in Free", "Risk alerts", "Watchlist"],
+      "land.pr.br": "Brokerage", "land.pr.br.from": "from ", "land.pr.br.per": "/month",
+      "land.pr.br.items": ["Brokerage console", "Compliance reports", "Client exposure view"],
+
+      "land.sdg": "SDG 10.5 · Stronger oversight of financial markets, and equal information for small and large investors.",
+
+      "land.team.eyebrow": "Team Cosmic Quartet",
+      "land.team.title": "Four people, one early warning",
+      "land.team.r1": "Product, full-stack", "land.team.r2": "AI / ML", "land.team.r3": "Data", "land.team.r4": "Research & content",
+
+      "land.cta.title": "Be the <em class=\"accent\">first</em> to know, not the last",
+      "land.cta.lead": "Try the prototype with sample data. No sign-up, no real company, no advice.",
 
       "how.eyebrow": "Methodology", "how.title": "How Fanush works",
       "how.lead": "A short, plain-language walk-through of how a risk signal is produced and what it does and does not mean.",
@@ -165,11 +220,66 @@
 
       "lv.low": "কম ঝুঁকি", "lv.mid": "মাঝারি ঝুঁকি", "lv.high": "উচ্চ ঝুঁকি",
 
-      "land.eyebrow": "আগাম সংকেত · ঢাকা স্টক এক্সচেঞ্জ",
-      "land.title": "দাম পড়ার আগেই <em class=\"accent\">ঝুঁকিটা</em> দেখুন",
-      "land.lead": "Fanush প্রতিদিনের দাম ও লেনদেনের ধরন পড়ে, লেনদেন অস্বাভাবিক দেখালে সহজ ভাষায় ঝুঁকির সংকেত দেয়।",
-      "land.cta1": "ড্যাশবোর্ড খুলুন", "land.cta2": "টাইম মেশিন চালান",
-      "land.s1": "নমুনা শেয়ার", "land.s2": "প্রতিটি শেয়ারের দিনের ইতিহাস", "land.s3": "ভাষা",
+      "land.eyebrow": "ধসের আগে জানুন · ফিনটেক · SDG 10.5",
+      "land.title": "ধসের পরে নয়, <em class=\"accent\">আগে</em> জানুন।",
+      "land.lead": "Fanush প্রতিদিনের DSE-র দাম ও লেনদেনের তথ্য পড়ে, লেনদেন অস্বাভাবিক দেখালে সহজ ভাষায় ঝুঁকির সংকেত দেয়, যাতে ছোট বিনিয়োগকারীরা সবার শেষে না জানেন।",
+      "land.cta1": "ড্যাশবোর্ড খুলুন", "land.cta2": "টাইম মেশিন দেখুন",
+      "land.pill1": "প্রতিদিনের DSE ডেটা", "land.pill2": "ব্যাখ্যাযোগ্য ঝুঁকির স্কোর", "land.pill3": "English & বাংলা",
+      "land.pv.aria": "নমুনা শেয়ার SMPL1-এর ঝুঁকি কার্ডের প্রিভিউ",
+      "land.pv.label": "ঝুঁকি কার্ডের প্রিভিউ", "land.pv.score": "ঝুঁকির স্কোর",
+      "land.pv.spark": "SMPL1-এর দাম, শেষ ৩০ দিন", "land.pv.note": "নমুনা ডেটা · প্রকৃত কোম্পানি নয়",
+      "land.tk.aria": "নমুনা শেয়ার, আজকের পরিবর্তন ও ঝুঁকির মাত্রাসহ",
+
+      "land.p.eyebrow": "সমস্যা",
+      "land.p.title": "ক্ষতির পরেই আসে জরিমানা",
+      "land.p.pre": "", "land.p.crore": " কোটি টাকা", "land.p.lakh": " লাখ",
+      "land.p1": "বাজার কারসাজিকারীদের জরিমানা, প্রায় দেড় বছরে",
+      "land.p2": "এ পর্যন্ত আদায়",
+      "land.p3": "বিও (BO) অ্যাকাউন্ট, জুলাই ২০১৬ → অর্থবছর ২০২৫-২৬",
+      "land.p.src1": "দ্য ডেইলি স্টার, মার্চ ২০২৬", "land.p.src2": "সিডিবিএল (CDBL) তথ্য, দ্য ডেইলি স্টারের সূত্রে, ২০২৬",
+      "land.p.line": "নিয়ন্ত্রকের নজরদারি অভ্যন্তরীণ। খুচরা বিনিয়োগকারীরা কোনো আগাম সংকেত পান না।",
+
+      "land.h.eyebrow": "কীভাবে কাজ করে",
+      "land.h.title": "কাঁচা ডেটা থেকে পড়ার মতো কারণ",
+      "land.h1.t": "ডেটা", "land.h1.d": "DSE-র প্রতিদিনের দাম, লেনদেন ও কোম্পানির তথ্য।",
+      "land.h2.t": "মডেল", "land.h2.d": "অস্বাভাবিকতা শনাক্তকরণ এবং নিয়ন্ত্রকের প্রমাণিত কারসাজির ঘটনা থেকে শেখানো একটি মডেল।",
+      "land.h3.t": "ব্যাখ্যা", "land.h3.d": "সহজ ভাষায় কারণ, ইংরেজি বা বাংলায়।",
+      "land.h.note": "স্কোর ঠিক করে মডেল; ভাষা-মডেল শুধু তা ব্যাখ্যা করে।",
+
+      "land.tm.eyebrow": "টাইম মেশিন",
+      "land.tm.title": "পাম্প ও ধস আবার চালান, আগে সংকেত দেখুন",
+      "land.tm.lead": "এই নমুনা ঘটনায় দাম দ্রুত বেড়ে পরে ধসে পড়ে। Fanush সর্বোচ্চ দামের কয়েক দিন আগেই সংকেত দিত।",
+      "land.tm.cta": "টাইম মেশিন খুলুন",
+      "land.tm.cap": "নমুনা ঘটনা · দিন {d}-এ সংকেত, দিন {p}-এ দামের শীর্ষ, {n} দিন পরে।",
+      "land.tm.label": "নমুনা পাম্প ও ধসের অ্যানিমেটেড চার্ট, শীর্ষের আগে Fanush সংকেতসহ",
+
+      "land.w.eyebrow": "কাদের জন্য",
+      "land.w.title": "বিনিয়োগকারী ও তাদের সেবা দেওয়া ব্রোকারদের জন্য",
+      "land.w1.l": "খুচরা বিনিয়োগকারী",
+      "land.w1.items": ["যেকোনো শেয়ার খুঁজুন", "পরিষ্কার ঝুঁকির স্কোর দেখুন", "সহজ ভাষায় কারণ পড়ুন", "ওয়াচলিস্ট রাখুন", "ঝুঁকি বাড়লে অ্যালার্ট পান"],
+      "land.w1.cta": "ড্যাশবোর্ড খুলুন",
+      "land.w2.l": "ব্রোকারেজ হাউস",
+      "land.w2.items": ["ক্লায়েন্টের পোর্টফোলিও আপলোড করুন", "উচ্চ-ঝুঁকির শেয়ারে ক্লায়েন্ট এক্সপোজার দেখুন", "কমপ্লায়েন্স অ্যালার্ট পান", "রিপোর্ট ডাউনলোড করুন"],
+      "land.w2.cta": "ব্রোকারেজ কনসোল খুলুন",
+
+      "land.pr.eyebrow": "মূল্য",
+      "land.pr.title": "সহজ প্ল্যান, সৎ প্রাক্কলন",
+      "land.pr.note": "প্রাথমিক প্রাক্কলন — ব্যবহারকারীদের সাথে যাচাই চলছে",
+      "land.pr.free": "ফ্রি", "land.pr.free.p": "বিনামূল্যে",
+      "land.pr.free.items": ["প্রাথমিক ঝুঁকির স্কোর", "English & বাংলা"],
+      "land.pr.pro": "প্রিমিয়াম", "land.pr.pro.per": "/মাস",
+      "land.pr.pro.items": ["ফ্রি প্ল্যানের সবকিছু", "ঝুঁকির অ্যালার্ট", "ওয়াচলিস্ট"],
+      "land.pr.br": "ব্রোকারেজ", "land.pr.br.from": "শুরু ", "land.pr.br.per": "/মাস",
+      "land.pr.br.items": ["ব্রোকারেজ কনসোল", "কমপ্লায়েন্স রিপোর্ট", "ক্লায়েন্ট এক্সপোজার ভিউ"],
+
+      "land.sdg": "SDG 10.5 · আর্থিক বাজারের শক্তিশালী নজরদারি এবং ছোট-বড় সব বিনিয়োগকারীর জন্য সমান তথ্য।",
+
+      "land.team.eyebrow": "টিম Cosmic Quartet",
+      "land.team.title": "চারজন মানুষ, একটি আগাম সংকেত",
+      "land.team.r1": "পণ্য ও ফুল-স্ট্যাক", "land.team.r2": "এআই / এমএল", "land.team.r3": "ডেটা", "land.team.r4": "গবেষণা ও কনটেন্ট",
+
+      "land.cta.title": "সবার শেষে নয়, <em class=\"accent\">আগে</em> জানুন",
+      "land.cta.lead": "নমুনা ডেটা দিয়ে প্রোটোটাইপটি চালিয়ে দেখুন। সাইন-আপ নেই, প্রকৃত কোম্পানি নেই, কোনো পরামর্শ নেই।",
 
       "how.eyebrow": "পদ্ধতি", "how.title": "Fanush কীভাবে কাজ করে",
       "how.lead": "ঝুঁকির সংকেত কীভাবে তৈরি হয় এবং এর অর্থ কী, আর কী নয়, তার একটি সংক্ষিপ্ত ও সহজ ব্যাখ্যা।",
@@ -321,6 +431,8 @@
     els.forEach(function (el) {
       countUp(el, parseFloat(el.getAttribute("data-countup")), {
         decimals: +el.getAttribute("data-decimals") || 0,
+        from: parseFloat(el.getAttribute("data-from")) || 0,
+        prefix: el.getAttribute("data-prefix") || "",
         suffix: el.getAttribute("data-suffix") || "",
         group: el.hasAttribute("data-group")
       });
@@ -343,10 +455,11 @@
   function reveal(root, opts) {
     root = root || document;
     var instant = !!(opts && opts.instant);
-    var els = $$("[data-reveal]", root);
-    if (!els.length) return;
+    var els = $$("[data-reveal]", root), splits = $$("[data-split]", root);
+    if (!els.length && !splits.length) return;
     if (instant || reduced() || !("IntersectionObserver" in window)) {
       els.forEach(function (el) { el.classList.add("is-visible"); startCounters(el); el.removeAttribute("data-reveal"); });
+      splits.forEach(function (el) { el.removeAttribute("data-split"); }); // headings stay plain
       return;
     }
     if (!revealIO) {
@@ -355,12 +468,50 @@
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
           revealIO.unobserve(e.target);
+          if (e.target.hasAttribute("data-split")) { e.target.classList.add("is-visible"); return; }
           e.target.style.setProperty("--reveal-i", Math.min(k++, 8));
           showRevealed(e.target, false);
         });
       }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     }
-    els.forEach(function (el) { revealIO.observe(el); });
+    splits.forEach(splitHeading);
+    els.concat(splits).forEach(function (el) { revealIO.observe(el); });
+  }
+
+  /**
+   * splitHeading(h) — prepare a heading for the line-by-line masked rise.
+   * Splits by WORDS only (never letters, so Bangla conjuncts stay intact); inline elements such as the
+   * gradient .accent word are kept whole. Words on the same visual line share a stagger index (--li).
+   */
+  function splitHeading(h) {
+    var wi = 0;
+    function wrap() {
+      var mask = document.createElement("span"), inner = document.createElement("span");
+      mask.className = "rw"; inner.className = "rwi"; inner.style.setProperty("--wi", wi++);
+      mask.appendChild(inner);
+      return { mask: mask, inner: inner };
+    }
+    [].slice.call(h.childNodes).forEach(function (n) {
+      var w;
+      if (n.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          w = wrap(); w.inner.textContent = part; frag.appendChild(w.mask);
+        });
+        h.replaceChild(frag, n);
+      } else if (n.nodeType === 1) {
+        w = wrap(); h.insertBefore(w.mask, n); w.inner.appendChild(n);
+      }
+    });
+    var line = 0, lastTop = null;
+    $$(".rw", h).forEach(function (m) {
+      var top = m.offsetTop;
+      if (lastTop !== null && top > lastTop + 3) line++;
+      lastTop = top;
+      m.firstChild.style.setProperty("--li", line);
+    });
   }
 
   /* ======================================================================
@@ -417,7 +568,19 @@
       (extra || "") + '<div class="container">' + html + "</div></div></section>";
   }
   /** Single-section page. App screens default to light "cream" with white cards; Time Machine uses "ink". */
-  function page(html, tone, extra) { app.innerHTML = section(tone || "cream", html, extra); }
+  function page(html, tone, extra) {
+    tone = tone || "cream";
+    app.innerHTML = section(tone, html, extra === undefined && tone !== "ink" ? chartBgHtml() : extra);
+  }
+
+  /** App-screen backdrop: faint chart grid + a few candlestick shadows hugging the page edges (decorative). */
+  function chartBgHtml() {
+    var cands = [[10, 60, 150, 190], [34, 30, 120, 170], [58, 80, 160, 210], [82, 20, 100, 150], [106, 50, 140, 185], [130, 10, 90, 140]]
+      .map(function (c) { return '<line class="cb-wick" x1="' + (c[0] + 7) + '" x2="' + (c[0] + 7) + '" y1="' + c[1] + '" y2="' + (c[3] + 40) + '"/><rect class="cb-body" x="' + c[0] + '" y="' + c[2] + '" width="14" height="' + (c[3] - c[2] + 20) + '" rx="2"/>'; }).join("");
+    return '<div class="chartbg" aria-hidden="true">' +
+      '<svg class="chartbg__candles chartbg__candles--l" viewBox="0 0 150 260" focusable="false">' + cands + "</svg>" +
+      '<svg class="chartbg__candles chartbg__candles--r" viewBox="0 0 150 260" focusable="false">' + cands + "</svg></div>";
+  }
 
   /** Eyebrow text: " · " parts become small dot separators (violet accent dots). */
   function eyebrowHtml(text) { return text.split(" · ").join('<i class="sep" aria-hidden="true"></i>'); }
@@ -437,20 +600,31 @@
   /** Golden spotlight cone with floating dust (static under reduced motion via CSS). */
   function spotlightHtml() { return '<div class="spotlight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'; }
 
-  /** Mint dome with a peach-gold glow, faint orbit rings and tiny floating dots (decorative). */
+  /**
+   * Mint dome with a peach-gold glow, faint orbit rings, a slowly drawn price line with a glowing head
+   * (animated by PriceLine, which also launches lanterns from the head), candlestick silhouettes and tiny dots.
+   * [data-parallax] layers drift at different speeds on scroll. Decorative.
+   */
   function domeHtml() {
     var rings = [360, 520, 680, 840].map(function (r, i) {
       return '<circle class="ring' + (i === 1 ? " ring--dash" : "") + '" cx="600" cy="900" r="' + r + '"/>';
     }).join("");
-    return '<div class="dome" aria-hidden="true"><div class="dome__arc"></div>' +
-      '<svg class="dome__rings" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">' + rings +
+    var candles = [[470, 700, 40], [530, 680, 70], [590, 712, 34], [650, 660, 80], [710, 690, 52], [770, 668, 66], [830, 706, 38]]
+      .map(function (c) { return '<line class="pl-wick" x1="' + (c[0] + 9) + '" x2="' + (c[0] + 9) + '" y1="' + (c[1] - 14) + '" y2="' + (c[1] + c[2] + 14) + '"/><rect class="pl-candle" x="' + c[0] + '" y="' + c[1] + '" width="18" height="' + c[2] + '" rx="2"/>'; }).join("");
+    var line = "M0 640L90 600L170 625L260 560L340 582L430 512L520 542L610 462L700 492L790 412L880 438L980 340L1070 372L1200 280";
+    return '<div class="dome" aria-hidden="true"><div class="dome__arc" data-parallax="0.1"></div>' +
+      '<svg class="dome__rings" data-parallax="0.05" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">' + rings +
       '<circle class="orb orb--violet" cx="345" cy="645" r="5"/><circle class="orb" cx="883" cy="464" r="4"/><circle class="orb" cx="281" cy="300" r="3"/></svg>' +
-      "<i class=\"dot\"></i><i class=\"dot\"></i><i class=\"dot\"></i><i class=\"dot\"></i><i class=\"dot\"></i><i class=\"dot\"></i></div>";
+      '<svg class="dome__chart" data-parallax="0.14" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">' +
+      '<defs><radialGradient id="plGlow"><stop class="pl-glow-a" offset="0"/><stop class="pl-glow-b" offset="1"/></radialGradient></defs>' +
+      '<g>' + candles + '</g><g class="pl-group"><path class="pl-path" d="' + line + '"/>' +
+      '<g class="pl-head"><circle class="pl-halo" r="26" fill="url(#plGlow)"/><circle class="pl-core" r="5.5"/></g></g></svg>' +
+      '<div class="dome__dots" data-parallax="-0.06"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>';
   }
 
   /** Large glossy black lantern with a violet/gold inner glow: the hero's focal object (decorative SVG). */
   function heroLanternHtml() {
-    return '<div class="hero-lantern" aria-hidden="true"><svg viewBox="0 0 360 520" focusable="false">' +
+    return '<div class="hero-lantern" aria-hidden="true" data-parallax="-0.08"><svg viewBox="0 0 360 520" focusable="false">' +
       "<defs>" +
       '<radialGradient id="hlHalo" cx="50%" cy="50%" r="50%"><stop class="hl-halo-a" offset="0"/><stop class="hl-halo-b" offset="1"/></radialGradient>' +
       '<linearGradient id="hlBody" x1="0" y1="0" x2="1" y2="1"><stop class="hl-body-a" offset="0"/><stop class="hl-body-b" offset="0.5"/><stop class="hl-body-c" offset="1"/></linearGradient>' +
@@ -473,8 +647,8 @@
   }
 
   function sectionHead(eyebrow, title, lead) {
-    return '<header class="section-head" data-reveal><p class="eyebrow">' + eyebrowHtml(eyebrow) + '</p><h1 class="section-title">' + accent(title) + "</h1>" +
-      (lead ? '<p class="lead">' + lead + "</p>" : "") + "</header>";
+    return '<header class="section-head"><p class="eyebrow" data-reveal>' + eyebrowHtml(eyebrow) + '</p><h1 class="section-title" data-split>' + accent(title) + "</h1>" +
+      (lead ? '<p class="lead" data-reveal>' + lead + "</p>" : "") + "</header>";
   }
 
   function stepsHtml() {
@@ -483,24 +657,165 @@
       '<div class="step"><b>' + num(3) + ".</b> " + t("step3") + "</div>";
   }
 
-  /* #/ — Landing (placeholder: cream + mint-dome hero with a big lantern, then peach stats; built out later) */
-  function landing() {
-    var days = D.stocks[0].price.length;
-    function stat(n, label, tilt) {
-      return '<div class="tilt-stage" data-reveal><div class="stat tilt-card' + tilt + '"><span class="stat__value stat__value--accent" data-countup="' + n + '">' + num(n) +
-        '</span><span class="stat__label">' + label + "</span></div></div>";
+  /* ---- Landing helpers ---- */
+  var teaserTimer = null, teaserIO = null, teaserDone = false;
+
+  function lhead(eyebrow, title, lead) {
+    return '<header class="section-head"><p class="eyebrow" data-reveal>' + eyebrowHtml(eyebrow) + '</p><h2 class="section-title" data-split>' + accent(title) + "</h2>" +
+      (lead ? '<p class="lead" data-reveal>' + lead + "</p>" : "") + "</header>";
+  }
+
+  /** Tiny inline price line (decorative; the card text carries the meaning). */
+  function sparkline(vals, label) {
+    var w = 240, h = 60, n = vals.length, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), i, pts = [];
+    for (i = 0; i < n; i++) pts.push(((i / (n - 1)) * w).toFixed(1) + " " + (h - 4 - ((vals[i] - mn) / (mx - mn || 1)) * (h - 10)).toFixed(1));
+    var line = "M" + pts.join("L"), last = pts[n - 1].split(" ");
+    return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc(label) + '" preserveAspectRatio="none">' +
+      '<path class="spark__area" d="' + line + "L" + w + " " + h + "L0 " + h + 'Z"/><path class="spark__line" d="' + line + '"/>' +
+      '<circle class="spark__dot" cx="' + last[0] + '" cy="' + last[1] + '" r="3.4"/></svg>';
+  }
+
+  /** Floating white-glass product preview: mini risk card for SMPL1 (tilts with the mouse via .tilt-card). */
+  function previewHtml() {
+    var s = D.stocks[0];
+    return '<div class="tilt-stage preview-stage" data-reveal><article class="pv tilt-card" aria-label="' + esc(t("land.pv.aria")) + '">' +
+      '<div class="pv__top"><span class="pv__code">' + s.id + "</span>" + badge(s.level) + "</div>" +
+      '<p class="pv__name">' + esc(sd(s.id).name) + "</p>" +
+      '<div class="pv__row"><span class="pv__score">' + num(s.score) + "<small> / " + num(100) + '</small></span><span class="pv__lbl">' + t("land.pv.score") + "</span></div>" +
+      sparkline(s.price.slice(-30), t("land.pv.spark")) +
+      '<p class="pv__note">' + t("land.pv.note") + "</p></article></div>";
+  }
+
+  /** Marquee of the sample stocks. Only the first five items are exposed to assistive tech; the rest are visual repeats. */
+  function tickerHtml() {
+    var items = D.stocks.map(function (s) {
+      var n = s.price.length, ch = (s.price[n - 1] / s.price[n - 2] - 1) * 100, up = ch >= 0;
+      return { id: s.id, level: s.level, up: up, txt: (up ? "+" : "−") + num(Math.abs(ch), 1) + "%" };
+    });
+    function one(it, hidden) {
+      return '<a class="tk" href="#/stock/' + it.id + '"' + (hidden ? ' tabindex="-1" aria-hidden="true"' : "") + '><span class="tk__code">' + it.id + '</span><span class="tk__chg ' + (it.up ? "up" : "down") + '">' + it.txt + "</span>" + badge(it.level) + "</a>";
     }
+    function set(visible) {
+      var out = "", i, r, k = 0;
+      for (r = 0; r < 3; r++) for (i = 0; i < items.length; i++) out += one(items[i], !visible || k++ >= items.length);
+      return out;
+    }
+    return '<section class="ticker" aria-label="' + esc(t("land.tk.aria")) + '"><div class="ticker__inner"><div class="ticker__track"><div class="ticker__set">' + set(true) + '</div><div class="ticker__set" aria-hidden="true">' + set(false) + "</div></div></div></section>";
+  }
+
+  /** Count-up figure: initial text is already the final value (works without animation). */
+  function fig(to, o) {
+    return '<span class="stat__value stat__value--accent' + (o.md ? " stat__value--md" : "") + '" data-countup="' + to + '"' + (o.dec ? ' data-decimals="' + o.dec + '"' : "") +
+      (o.group ? " data-group" : "") + (o.from ? ' data-from="' + o.from + '"' : "") + ' data-prefix="' + esc(o.pre || "") + '" data-suffix="' + esc(o.suf || "") + '">' +
+      (o.pre || "") + num(to, o.dec, o.group) + (o.suf || "") + "</span>";
+  }
+  function problemCard(value, label, src, tilt) {
+    return '<div class="tilt-stage" data-reveal><div class="stat tilt-card' + tilt + '">' + value + '<span class="stat__label">' + label + '</span><span class="stat__src">' + src + "</span></div></div>";
+  }
+
+  var ICONS = {
+    data: '<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
+    model: '<circle cx="5" cy="6" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7 6.8l10 4.4M7 17.2l10-4.4"/>',
+    explain: '<path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8 9h8M8 12h5"/>'
+  };
+  function flowCard(i, key, tilt) {
+    return '<div class="tilt-stage" data-reveal><article class="stat tilt-card flow__card' + tilt + '"><span class="flow__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + ICONS[key] + "</svg></span>" +
+      '<span class="mono-label">' + num(i) + '</span><h3>' + t("land.h" + i + ".t") + "</h3><p>" + t("land.h" + i + ".d") + "</p></article></div>";
+  }
+
+  function listHtml(key) { return '<ul class="ticklist">' + t(key).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; }
+
+  function planHtml(cls, name, priceHtml, itemsKey) {
+    return '<article class="plan' + cls + '" data-reveal><h3 class="mono-label">' + name + '</h3><p class="plan__price">' + priceHtml + "</p>" + listHtml(itemsKey) + "</article>";
+  }
+
+  function teamHtml() {
+    var people = [["Khandokar Ifteakar Ahmed", "KA", "land.team.r1"], ["Jawad Ahmed", "JA", "land.team.r2"], ["Sanjida Akter", "SA", "land.team.r3"], ["Afreen", "AF", "land.team.r4"]];
+    return '<div class="team">' + people.map(function (m) {
+      return '<div class="tilt-stage" data-reveal><div class="stat team__card"><span class="avatar" aria-hidden="true"><span>' + m[1] + "</span></span><h3>" + m[0] + '</h3><span class="stat__label">' + t(m[2]) + "</span></div></div>";
+    }).join("") + "</div>";
+  }
+
+  /** Mini chart of the sample pump-and-crash: draws day by day when scrolled into view (full chart under reduced motion). */
+  function startTeaser() {
+    var box = $("#tmt");
+    if (!box) return;
+    var s = D.history, last = s.price.length - 1, alertDay = 0, peak = 0, i;
+    for (i = 0; i < s.risk.length; i++) if (s.risk[i] >= 60) { alertDay = i; break; }
+    for (i = 1; i <= last; i++) if (s.price[i] > s.price[peak]) peak = i;
+    function draw(d) { box.innerHTML = chart(s, d, { marker: alertDay, label: t("land.tm.label") }); }
+    if (reduced() || teaserDone || !("IntersectionObserver" in window)) { draw(last); return; }
+    draw(20);
+    teaserIO = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      teaserIO.disconnect(); teaserIO = null;
+      var d = 20;
+      teaserTimer = setInterval(function () {
+        d++; draw(d);
+        if (d >= last) { clearInterval(teaserTimer); teaserTimer = null; teaserDone = true; }
+      }, 85);
+    }, { threshold: 0.35 });
+    teaserIO.observe(box);
+  }
+
+  /* #/ — Landing */
+  function landing() {
+    var s = D.history, alertDay = 0, peak = 0, i;
+    for (i = 0; i < s.risk.length; i++) if (s.risk[i] >= 60) { alertDay = i; break; }
+    for (i = 1; i < s.price.length; i++) if (s.price[i] > s.price[peak]) peak = i;
+    var P = t("land.p.pre"), CR = t("land.p.crore"), LK = t("land.p.lakh");
+    var sdg = t("land.sdg").split(" · ");
+
     app.innerHTML =
+      /* 1. Hero */
       section("cream",
         '<div class="hero"><div>' +
         '<p class="eyebrow" data-reveal>' + eyebrowHtml(t("land.eyebrow")) + "</p>" +
-        '<h1 class="hero__title" data-reveal>' + t("land.title") + "</h1>" +
+        '<h1 class="hero__title" data-split>' + t("land.title") + "</h1>" +
         '<div class="lead-card" data-reveal><p class="lead">' + t("land.lead") + "</p></div>" +
         '<div class="hero__cta" data-reveal><a class="btn btn--lg" href="#/app">' + t("land.cta1") + '</a>' +
-        '<a class="btn btn--secondary" href="#/time-machine">' + t("land.cta2") + "</a></div></div>" +
-        heroLanternHtml() + "</div>", domeHtml(), "hero") +
-      section("peach",
-        '<div class="stats">' + stat(D.stocks.length, t("land.s1"), "") + stat(days, t("land.s2"), " tilt-card--flat") + stat(2, t("land.s3"), " tilt-card--right") + "</div>");
+        '<a class="btn btn--secondary" href="#/time-machine">' + t("land.cta2") + "</a></div>" +
+        '<ul class="hero__pills" data-reveal><li class="pill">' + t("land.pill1") + '</li><li class="pill">' + t("land.pill2") + '</li><li class="pill">' + t("land.pill3") + "</li></ul></div>" +
+        '<div class="hero__visual">' + heroLanternHtml() + previewHtml() + "</div></div>", domeHtml(), "hero") +
+      /* 2. Ticker */
+      tickerHtml() +
+      /* 3. Problem */
+      section("mint", lhead(t("land.p.eyebrow"), t("land.p.title")) +
+        '<div class="cards3">' +
+        problemCard(fig(1488, { pre: P, suf: CR, group: 1 }), t("land.p1"), t("land.p.src1"), "") +
+        problemCard(fig(5.23, { pre: P, suf: CR, dec: 2 }), t("land.p2"), t("land.p.src1"), " tilt-card--flat") +
+        problemCard('<span class="stat__pair">' + fig(31.53, { suf: LK, dec: 2, md: 1 }) + '<span class="stat__arrow" aria-hidden="true">→</span>' + fig(16.75, { suf: LK, dec: 2, md: 1, from: 31.53 }) + "</span>", t("land.p3"), t("land.p.src2"), " tilt-card--right") +
+        '</div><p class="problem__line" data-reveal>' + t("land.p.line") + "</p>") +
+      /* 4. How it works */
+      section("cream", lhead(t("land.h.eyebrow"), t("land.h.title")) +
+        '<div class="flow"><i class="flow__line" data-reveal aria-hidden="true"></i>' + flowCard(1, "data", "") + flowCard(2, "model", " tilt-card--flat") + flowCard(3, "explain", " tilt-card--right") + "</div>" +
+        '<p class="callout flow__note" data-reveal>' + t("land.h.note") + "</p>") +
+      /* 5. Time Machine teaser */
+      section("ink",
+        '<div class="tm-teaser" data-reveal><div class="tm-teaser__text"><p class="eyebrow">' + eyebrowHtml(t("land.tm.eyebrow")) + '</p><h2 class="section-title">' + accent(t("land.tm.title")) + "</h2><p class=\"lead\">" + t("land.tm.lead") + '</p><a class="btn" href="#/time-machine">' + t("land.tm.cta") + "</a></div>" +
+        '<div class="card tm-teaser__panel"><div id="tmt"></div><p class="note">' + t("land.tm.cap", { d: num(alertDay), p: num(peak), n: num(peak - alertDay) }) + "</p></div></div>", spotlightHtml()) +
+      /* 6. For whom */
+      section("peach", lhead(t("land.w.eyebrow"), t("land.w.title")) +
+        '<div class="whom">' +
+        '<article class="card whom__col" data-reveal><h3 class="mono-label">' + t("land.w1.l") + "</h3>" + listHtml("land.w1.items") + '<a class="btn btn--secondary" href="#/app">' + t("land.w1.cta") + "</a></article>" +
+        '<article class="card whom__col" data-reveal><h3 class="mono-label">' + t("land.w2.l") + "</h3>" + listHtml("land.w2.items") + '<a class="btn btn--secondary" href="#/brokerage">' + t("land.w2.cta") + "</a></article></div>") +
+      /* 7. Pricing */
+      section("cream", lhead(t("land.pr.eyebrow"), t("land.pr.title")) +
+        '<div class="pricing">' +
+        planHtml("", t("land.pr.free"), '<span class="plan__n">' + t("land.pr.free.p") + "</span>", "land.pr.free.items") +
+        planHtml(" plan--hi", t("land.pr.pro"), '<span class="plan__n">৳' + num(99) + '</span><span class="plan__per">' + t("land.pr.pro.per") + "</span>", "land.pr.pro.items") +
+        planHtml("", t("land.pr.br"), '<span class="plan__per">' + t("land.pr.br.from") + '</span><span class="plan__n">৳' + num(10000, 0, true) + '</span><span class="plan__per">' + t("land.pr.br.per") + "</span>", "land.pr.br.items") +
+        '</div><p class="note pricing__note" data-reveal>' + t("land.pr.note") + "</p>") +
+      /* 8. SDG band */
+      section("sage", '<p class="sdg" data-reveal><span class="sdg__tag">' + esc(sdg[0]) + "</span><span>" + (sdg[1] || "") + "</span></p>") +
+      /* 9. Team */
+      section("cream", lhead(t("land.team.eyebrow"), t("land.team.title")) + teamHtml()) +
+      /* 10. Final CTA (flows into the dunes + maroon footer) */
+      section("dunes",
+        '<div class="cta"><h2 class="section-title" data-split>' + accent(t("land.cta.title")) + '</h2><p class="lead" data-reveal>' + t("land.cta.lead") + "</p>" +
+        '<div class="hero__cta" data-reveal><a class="btn btn--lg" href="#/app">' + t("land.cta1") + '</a><a class="btn btn--secondary" href="#/time-machine">' + t("land.cta2") + "</a></div></div>",
+        '<div class="cta-sun" aria-hidden="true"></div>', "cta");
+    startTeaser();
   }
 
   /* #/how — Methodology (placeholder; built out in a later step) */
@@ -520,7 +835,7 @@
         '</div><div class="s">' + t("list.sub", { cat: esc(m.cat), n: num(s.score), max: num(100) }) + "</div></div>" + badge(s.level) + "</a>";
     }).join("");
     page(
-      '<div class="dash-hero" data-reveal><p class="eyebrow">' + eyebrowHtml(t("dash.eyebrow")) + "</p><h1>" + accent(t("dash.title")) + '</h1><p class="lead">' + t("dash.lead") + "</p></div>" +
+      '<div class="dash-hero"><p class="eyebrow" data-reveal>' + eyebrowHtml(t("dash.eyebrow")) + '</p><h1 data-split>' + accent(t("dash.title")) + '</h1><p class="lead" data-reveal>' + t("dash.lead") + "</p></div>" +
       '<form class="search" role="search" id="sf" data-reveal><input class="input" id="q" type="search" placeholder="' + esc(t("search.ph")) + '" aria-label="' + esc(t("search.aria")) + '" list="codes" autocomplete="off">' +
       '<datalist id="codes">' + D.stocks.map(function (s) { return '<option value="' + s.id + '">' + esc(sd(s.id).name) + "</option>"; }).join("") + "</datalist>" +
       '<button class="btn" type="submit">' + t("search.btn") + "</button></form>" +
@@ -575,7 +890,7 @@
     for (i = 0; i < s.risk.length; i++) if (s.risk[i] >= 60) { alertDay = i; break; }
     var last = s.price.length - 1;
     page(
-      '<header class="section-head" data-reveal><h1 class="section-title">' + t("tm.title") + '</h1><p class="lead">' + t("tm.lead") + "</p></header>" +
+      '<header class="section-head"><h1 class="section-title" data-split>' + t("tm.title") + '</h1><p class="lead" data-reveal>' + t("tm.lead") + "</p></header>" +
       '<div class="grid g2"><section class="card" data-reveal><div id="tmc"></div>' +
       '<div class="ctrl"><button class="btn btn--plain" id="play" type="button">' + t("tm.play") + "</button>" +
       '<label for="day" class="note">' + t("tm.day") + '</label><input id="day" type="range" min="20" max="' + last + '" value="' + tmDay + '" aria-label="' + esc(t("tm.dayAria")) + '">' +
@@ -622,7 +937,7 @@
     var hi = brokerLoaded ? D.clients.filter(function (c) { return c.level === "high"; }).length : 0;
     var hiStocks = D.stocks.filter(function (s) { return s.level === "high"; }).length;
     page(
-      '<header class="section-head" data-reveal><h1 class="section-title">' + t("br.title") + '</h1><p class="lead">' + t("br.lead") + "</p></header>" +
+      '<header class="section-head"><h1 class="section-title" data-split>' + t("br.title") + '</h1><p class="lead" data-reveal>' + t("br.lead") + "</p></header>" +
       '<div class="grid g3">' +
       '<div class="stat" data-reveal><span class="stat__value">' + num(brokerLoaded ? D.clients.length : 0) + '</span><span class="stat__label">' + t("br.k1") + "</span></div>" +
       '<div class="stat" data-reveal><span class="stat__value" style="color:var(--high)">' + num(hi) + '</span><span class="stat__label">' + t("br.k2") + "</span></div>" +
@@ -668,9 +983,11 @@
 
   function cleanupView() {
     if (tmTimer) { clearInterval(tmTimer); tmTimer = null; }
+    if (teaserTimer) { clearInterval(teaserTimer); teaserTimer = null; }
+    if (teaserIO) { teaserIO.disconnect(); teaserIO = null; }
   }
 
-  var firstRender = true;
+  var firstRender = true, renderedPath = "";
 
   /** Render the screen for the current hash. `silent` = re-render in place (language switch). */
   function render(opts) {
@@ -692,6 +1009,7 @@
     if (!silent) {
       setMenu(false);
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      Motion.jumpTop();
       // page transition: fade + slight rise (skipped by CSS under reduced motion)
       app.classList.remove("page-enter");
       void app.offsetWidth; // restart the animation
@@ -700,7 +1018,12 @@
     }
     firstRender = false;
     reveal(app, { instant: silent });
-    Bg.refresh(); // tone map changes with the page
+    // background scene: hero (landing) = full lanterns + price line; ink (Time Machine) = golden lanterns; app = few, at the edges
+    document.body.setAttribute("data-scene", hit.r.nav === "home" ? "hero" : hit.r.nav === "tm" ? "ink" : "app");
+    Bg.refresh(); // tone map + scene change with the page
+    PriceLine.sync();
+    Motion.onRoute();
+    renderedPath = currentPath();
   }
 
   /* ======================================================================
@@ -747,7 +1070,7 @@
      ====================================================================== */
   var Bg = (function () {
     var cv = $("#bg");
-    if (!cv || !cv.getContext) return { init: function () {}, refresh: function () {} };
+    if (!cv || !cv.getContext) return { init: function () {}, refresh: function () {}, emit: function () {}, nudge: function () {} };
     var ctx = cv.getContext("2d");
     var aur = document.createElement("canvas"), actx = aur.getContext("2d"); // low-res glow buffer
     var W = 0, H = 0, dpr = 1, raf = 0, last = 0, time = 0;
@@ -756,6 +1079,7 @@
     var pal = {};          // colours read from the CSS tokens (single source of truth)
     var darkEls = [];      // sections with data-tone="ink": gold lanterns + no peach glow there
     var darkRects = [];    // their viewport rects, refreshed once per frame
+    var scene = "hero";    // hero = full lanterns · ink = golden lanterns · app = a few, hugging the page edges
 
     function readPalette() {
       var cs = getComputedStyle(document.documentElement);
@@ -831,31 +1155,69 @@
       sprites = { ink: LAYERS.map(function (L) { return makeSprite(L, "ink"); }), gold: LAYERS.map(function (L) { return makeSprite(L, "gold"); }) };
     }
 
+    /** Width of the empty margin on each side of the 1160px content column (app scene keeps lanterns inside it). */
+    function edgeWidth() { return (W - Math.min(W - 40, 1160)) / 2; }
+
     function spawn(li, anywhere) {
-      var L = LAYERS[li], w = rnd(L.size[0], L.size[1]);
+      var L = LAYERS[li], w = rnd(L.size[0], L.size[1]), edge = 0, bandX = 0;
+      if (scene === "app") { // never behind text or cards: confined to the side margins, narrower, swaying inside the band
+        edge = edgeWidth(); w = Math.min(w, edge * 0.5);
+        bandX = Math.random() < 0.5 ? edge / 2 : W - edge / 2;
+      }
       return {
-        li: li, w: w, x: Math.random() * W,
+        li: li, w: w, x: scene === "app" ? bandX : Math.random() * W,
         y: anywhere ? Math.random() * (H + w * 4) - w * 2 : H + w * 2.5 + Math.random() * H * 0.25,
         vy: rnd(L.speed[0], L.speed[1]), sw: rnd(L.sway[0], L.sway[1]), sf: rnd(0.15, 0.4),
-        ph: rnd(0, 6.28), fl: rnd(0, 6.28), ff: rnd(1.5, 3.5), a: rnd(0.75, 1)
+        ph: rnd(0, 6.28), fl: rnd(0, 6.28), ff: rnd(1.5, 3.5), a: rnd(0.75, 1),
+        band: scene === "app" ? Math.max(0, edge / 2 - w / 2 - 8) : 0, emitted: false
       };
     }
     function populate() {
+      var s, sn;
+      lanterns = []; stars = [];
+      if (scene === "app") {
+        var edge = edgeWidth();
+        if (edge < 70) return; // narrow screens: no room beside the content, so no lanterns at all
+        [0, 0, 0, 1, 1, 1].forEach(function (li) { lanterns.push(spawn(li, true)); }); // ~6, far + mid layers only
+        for (s = 0; s < 14; s++) {
+          stars.push({ x: Math.random() < 0.5 ? Math.random() * edge * 0.9 : W - Math.random() * edge * 0.9, y: Math.random() * H, r: rnd(1, 2), a: rnd(0.2, 0.45), f: rnd(0.4, 1.6), p: rnd(0, 6.28), violet: Math.random() < 0.22 });
+        }
+        return;
+      }
       var k = W < 700 ? 0.6 : 1; // fewer lanterns on small screens
-      lanterns = [];
       LAYERS.forEach(function (L, li) { for (var i = 0, n = Math.round(L.n * k); i < n; i++) lanterns.push(spawn(li, true)); });
-      var sn = Math.max(30, Math.min(110, Math.round((W * H) / 18000)));
-      stars = [];
-      for (var s = 0; s < sn; s++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1, 2.2), a: rnd(0.25, 0.6), f: rnd(0.4, 1.6), p: rnd(0, 6.28), violet: Math.random() < 0.22 });
+      sn = Math.max(30, Math.min(110, Math.round((W * H) / 18000)));
+      for (s = 0; s < sn; s++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1, 2.2), a: rnd(0.25, 0.6), f: rnd(0.4, 1.6), p: rnd(0, 6.28), violet: Math.random() < 0.22 });
+    }
+
+    /** Launch a small lantern from viewport point (x, y): used by the hero price line's glowing head. */
+    function emit(x, y) {
+      if (scene !== "hero" || reduced() || document.hidden) return;
+      var n = 0, i;
+      for (i = 0; i < lanterns.length; i++) if (lanterns[i].emitted) n++;
+      if (n >= 4) return;
+      var li = Math.random() < 0.5 ? 0 : 1, L = LAYERS[li];
+      lanterns.push({
+        li: li, w: rnd(L.size[0], L.size[1]), x: x, y: y, vy: rnd(L.speed[0], L.speed[1]) * 1.15, sw: rnd(4, 9), sf: rnd(0.2, 0.4),
+        ph: rnd(0, 6.28), fl: rnd(0, 6.28), ff: rnd(1.5, 3.5), a: 1, band: 0, emitted: true
+      });
+    }
+
+    /** Scroll parallax: lanterns drift a little against the scroll, deeper layers less; dots barely. */
+    function nudge(dy) {
+      if (reduced() || !dy) return;
+      var i;
+      for (i = 0; i < lanterns.length; i++) lanterns[i].y -= dy * (0.08 + 0.14 * LAYERS[lanterns[i].li].par);
+      for (i = 0; i < stars.length; i++) stars[i].y = (((stars[i].y - dy * 0.04) % H) + H) % H;
     }
 
     function update(dt) {
       var k = Math.min(1, dt * 3);
       mx += (tx - mx) * k; my += (ty - my) * k;
-      for (var i = 0; i < lanterns.length; i++) {
+      for (var i = lanterns.length - 1; i >= 0; i--) {
         var l = lanterns[i];
         l.y -= l.vy * dt;
-        if (l.y < -l.w * 3) lanterns[i] = spawn(l.li, false);
+        if (l.y < -l.w * 3) { if (l.emitted) lanterns.splice(i, 1); else lanterns[i] = spawn(l.li, false); }
       }
     }
 
@@ -899,12 +1261,13 @@
       // lanterns, far → near (array is already layer-ordered)
       for (i = 0; i < lanterns.length; i++) {
         var l = lanterns[i], L = LAYERS[l.li];
-        var px = l.x + Math.sin(t * l.sf + l.ph) * l.sw + mx * L.par * 26;
+        var isApp = scene === "app", sway = isApp ? Math.min(l.sw, l.band) : l.sw;
+        var px = l.x + Math.sin(t * l.sf + l.ph) * sway + mx * L.par * (isApp ? 5 : 26);
         var py = l.y + my * L.par * 14;
         var dark = inDark(py), sp = (dark ? sprites.gold : sprites.ink)[l.li];
         var rot = Math.sin(t * l.sf + l.ph + 1) * 0.07, sc = l.w / L.size[1];
         var flick = 0.85 + 0.15 * Math.sin(t * l.ff + l.fl) + 0.05 * Math.sin(t * l.ff * 2.7);
-        ctx.globalAlpha = Math.min(1, (dark ? L.alpha : L.alphaInk) * l.a * flick);
+        ctx.globalAlpha = Math.min(1, (dark ? L.alpha : L.alphaInk) * l.a * flick * (isApp ? 0.4 : 1)); // app scene: very low opacity
         var cs = Math.cos(rot) * dpr, sn = Math.sin(rot) * dpr;
         ctx.setTransform(cs, sn, -sn, cs, px * dpr, py * dpr);
         var dw = (sp.width / dpr) * sc, dh = (sp.height / dpr) * sc;
@@ -940,6 +1303,8 @@
     /** Re-collect ink (dark) sections; called after each route render. */
     function refresh() {
       darkEls = [].slice.call(document.querySelectorAll('[data-tone="ink"]'));
+      var sc = document.body.getAttribute("data-scene") || "hero";
+      if (sc !== scene) { scene = sc; if (W) populate(); }
       if (reduced() && sprites.ink.length) staticFrame();
     }
 
@@ -962,7 +1327,234 @@
       if (reduceMq) { if (reduceMq.addEventListener) reduceMq.addEventListener("change", onMotion); else if (reduceMq.addListener) reduceMq.addListener(onMotion); }
       if (reduced()) staticFrame(); else start();
     }
-    return { init: init, refresh: refresh };
+    return { init: init, refresh: refresh, emit: emit, nudge: nudge };
+  })();
+
+  /* ======================================================================
+     8b. PriceLine — the hero's faint price line that draws itself in a loop, with a glowing head
+         that launches lanterns. Pauses when the tab is hidden; static (fully drawn) under reduced motion.
+     ====================================================================== */
+  var PriceLine = (function () {
+    var els = null, raf = 0, t0 = 0, lastEmit = 0, len = 0;
+    var DRAW = 9000, HOLD = 1800, FADE = 700, CYCLE = DRAW + HOLD + FADE;
+    function ease(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+    function place(p) {
+      var pt = els.path.getPointAtLength(len * p);
+      els.head.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")");
+      els.path.style.strokeDashoffset = String(len * (1 - p));
+    }
+    function frame(ts) {
+      raf = requestAnimationFrame(frame);
+      var t = (ts - t0) % CYCLE, p = ease(Math.min(1, t / DRAW));
+      place(p);
+      els.group.style.opacity = String(t < DRAW + HOLD ? 1 : Math.max(0, 1 - (t - DRAW - HOLD) / FADE));
+      if (ts - lastEmit > 2600 && p > 0.04 && p < 0.96) {
+        var m = els.head.getScreenCTM(); // translation part = head position in viewport px
+        if (m && m.f > 0 && m.f < window.innerHeight * 0.95 && m.e > 0 && m.e < window.innerWidth) { Bg.emit(m.e, m.f); lastEmit = ts; }
+      }
+    }
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    function sync() {
+      stop();
+      var svg = document.querySelector(".dome__chart");
+      els = svg ? { group: svg.querySelector(".pl-group"), path: svg.querySelector(".pl-path"), head: svg.querySelector(".pl-head") } : null;
+      if (!els) return;
+      len = els.path.getTotalLength();
+      els.path.style.strokeDasharray = String(len);
+      if (reduced()) { place(1); els.group.style.opacity = "1"; return; }
+      if (document.hidden) { place(0); return; }
+      t0 = lastEmit = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    document.addEventListener("visibilitychange", sync);
+    if (reduceMq) { if (reduceMq.addEventListener) reduceMq.addEventListener("change", sync); else if (reduceMq.addListener) reduceMq.addListener(sync); }
+    return { sync: sync };
+  })();
+
+  /* ======================================================================
+     8c. Motion system (vanilla, transform/opacity only, desktop-only where noted)
+         smooth scroll · curtain page transition · scroll progress · parallax · stacked cards ·
+         tilt glare · magnetic buttons · cursor ring. Everything is skipped under
+         prefers-reduced-motion and html[data-motion="off"] is set as one global fallback hook.
+     ====================================================================== */
+  var Motion = (function () {
+    var root = document.documentElement;
+    var fine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : null;
+    var NATIVE = '.table-wrap, [data-native-scroll], textarea, select, input[type="range"]'; // never hijack wheel here
+    function on() { return !reduced(); }
+    function desk() { return !!(fine && fine.matches) && on(); }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    /* ---- global motion flag ---- */
+    function syncFlags() {
+      root.setAttribute("data-motion", on() ? "on" : "off");
+      root.classList.toggle("smooth-scroll", desk());
+    }
+
+    /* ---- lerp smooth scroll (desktop only; native wheel kept inside tables / marked areas) ---- */
+    var target = 0, current = 0, running = false;
+    function maxScroll() { return Math.max(0, root.scrollHeight - window.innerHeight); }
+    function tick() {
+      if (!desk() || document.hidden) { running = false; return; }
+      current += (target - current) * 0.1;
+      if (Math.abs(target - current) < 0.4) current = target;
+      window.scrollTo(0, current);
+      if (current === target) { running = false; return; }
+      requestAnimationFrame(tick);
+    }
+    function onWheel(e) {
+      if (!desk() || e.ctrlKey || e.defaultPrevented) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.target.closest && e.target.closest(NATIVE)) return;
+      e.preventDefault();
+      var d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      target = clamp(target + d, 0, maxScroll());
+      if (!running) { running = true; current = window.scrollY; requestAnimationFrame(tick); }
+    }
+    function jumpTop() { target = current = 0; running = false; }
+
+    /* ---- shared scroll work: progress bar, parallax, stacked cards, background nudge ---- */
+    var bar = $(".scroll-progress i"), px = [], stacks = [], ticking = false, prevY = window.scrollY || 0;
+    function progress(y) { if (bar) bar.style.transform = "scaleX(" + (maxScroll() ? clamp(y / maxScroll(), 0, 1) : 0).toFixed(4) + ")"; }
+    function parallax(y) { px.forEach(function (it) { it.el.style.translate = "0 " + (y * it.k).toFixed(1) + "px"; }); }
+    function stackCards() {
+      stacks.forEach(function (list) {
+        list.forEach(function (card, i) {
+          var next = list[i + 1];
+          if (!next) { card.style.transform = ""; card.style.opacity = ""; return; }
+          var cr = card.getBoundingClientRect(), nr = next.getBoundingClientRect();
+          var p = clamp(1 - (nr.top - cr.top) / Math.max(1, cr.height), 0, 1); // 0 = next card far below, 1 = fully covering
+          card.style.transform = "scale(" + (1 - 0.06 * p).toFixed(4) + ")";
+          card.style.opacity = (1 - 0.3 * p).toFixed(3);
+        });
+      });
+    }
+    function frameScroll() {
+      ticking = false;
+      var y = window.scrollY, dy = y - prevY;
+      prevY = y;
+      progress(y);
+      if (!on()) return;
+      parallax(y);
+      if (Math.abs(dy) < 300) Bg.nudge(dy);
+      stackCards();
+    }
+    function onScroll() {
+      if (!running) target = current = window.scrollY; // keyboard / scrollbar / anchor scrolling: resync
+      if (!ticking) { ticking = true; requestAnimationFrame(frameScroll); }
+    }
+    /** Called after every route render: collect parallax layers and stacked cards, reset transient state. */
+    function onRoute() {
+      bar = $(".scroll-progress i");
+      px = $$("[data-parallax]").map(function (el) { return { el: el, k: parseFloat(el.getAttribute("data-parallax")) || 0 }; });
+      stacks = [];
+      $$(".stack-cards").forEach(function (g) {
+        var list = $$(".stack-card", g);
+        list.forEach(function (c, i) { c.style.setProperty("--i", i); });
+        stacks.push(list);
+      });
+      prevY = window.scrollY || 0;
+      frameScroll();
+    }
+
+    /* ---- curtain page transition: cream → ink panel, logo mark slides across, then the panel lifts ---- */
+    var curtain = null, mark = null, busy = false;
+    function buildCurtain() {
+      if (curtain) return;
+      var logo = $(".site-header .brand__mark svg");
+      curtain = document.createElement("div");
+      curtain.className = "curtain"; curtain.setAttribute("aria-hidden", "true");
+      curtain.innerHTML = '<div class="curtain__mark">' + (logo ? logo.outerHTML.replace(/fg-header/g, "fg-curtain") : "") + "</div>";
+      document.body.appendChild(curtain);
+      mark = curtain.firstChild;
+    }
+    function transition(fn, stale) {
+      if (!on() || !document.body.animate) { fn(); return; }
+      if (busy) return; // the stale() check below re-runs once the curtain is done
+      buildCurtain();
+      busy = true;
+      curtain.style.visibility = "visible";
+      var ease = "cubic-bezier(0.65, 0, 0.35, 1)";
+      var cover = curtain.animate([{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { duration: 260, easing: ease, fill: "forwards" });
+      var slide = mark.animate([{ transform: "translate(-55vw, -50%)" }, { transform: "translate(55vw, -50%)" }], { duration: 620, easing: "cubic-bezier(0.45, 0, 0.55, 1)", fill: "forwards" });
+      cover.onfinish = function () {
+        fn(); // swap the screen while fully covered
+        requestAnimationFrame(function () {
+          var lift = curtain.animate([{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], { duration: 320, easing: ease, fill: "forwards" });
+          lift.onfinish = function () {
+            cover.cancel(); lift.cancel(); slide.cancel();
+            curtain.style.visibility = "hidden";
+            busy = false;
+            if (stale && stale()) transition(fn, stale);
+          };
+        });
+      };
+    }
+
+    /* ---- pointer effects (desktop, mouse only): tilt glare, magnetic buttons, cursor ring ---- */
+    var tiltEl = null, magEl = null, ring = null, rx = 0, ry = 0, tx = 0, ty = 0, rraf = 0, ringOn = false;
+    function tiltReset() {
+      if (!tiltEl) return;
+      tiltEl.classList.remove("is-tracking");
+      ["--rx", "--ry", "--gx", "--gy"].forEach(function (k) { tiltEl.style.removeProperty(k); });
+      tiltEl = null;
+    }
+    function magReset() {
+      if (!magEl) return;
+      magEl.style.removeProperty("--mx"); magEl.style.removeProperty("--my");
+      magEl = null;
+    }
+    function ringLoop() {
+      rx += (tx - rx) * 0.2; ry += (ty - ry) * 0.2;
+      ring.style.transform = "translate3d(" + (rx - 18).toFixed(1) + "px," + (ry - 18).toFixed(1) + "px,0)";
+      rraf = (Math.abs(tx - rx) > 0.3 || Math.abs(ty - ry) > 0.3) && !document.hidden ? requestAnimationFrame(ringLoop) : 0;
+    }
+    function hideRing() { if (ring) ring.classList.remove("is-on"); ringOn = false; }
+    function onPointer(e) {
+      if (e.pointerType !== "mouse" || !desk()) { tiltReset(); magReset(); hideRing(); return; }
+      var el = e.target.closest ? e.target : null, r;
+      // tilt + glare
+      var card = el && el.closest(".tilt-card");
+      if (card !== tiltEl) tiltReset();
+      if (card) {
+        r = card.getBoundingClientRect();
+        var fx = clamp((e.clientX - r.left) / r.width, 0, 1), fy = clamp((e.clientY - r.top) / r.height, 0, 1);
+        tiltEl = card; card.classList.add("is-tracking");
+        card.style.setProperty("--ry", ((fx - 0.5) * 14).toFixed(2) + "deg");
+        card.style.setProperty("--rx", ((0.5 - fy) * 10).toFixed(2) + "deg");
+        card.style.setProperty("--gx", (fx * 100).toFixed(1) + "%");
+        card.style.setProperty("--gy", (fy * 100).toFixed(1) + "%");
+      }
+      // magnetic primary / secondary pills
+      var btn = el && el.closest(".btn:not(.btn--plain):not(.btn--ghost)");
+      if (btn !== magEl) magReset();
+      if (btn) {
+        r = btn.getBoundingClientRect(); magEl = btn;
+        btn.style.setProperty("--mx", clamp((e.clientX - (r.left + r.width / 2)) * 0.22, -9, 9).toFixed(1) + "px");
+        btn.style.setProperty("--my", clamp((e.clientY - (r.top + r.height / 2)) * 0.3, -7, 7).toFixed(1) + "px");
+      }
+      // cursor glow ring
+      if (!ring) { ring = document.createElement("div"); ring.className = "cursor-ring"; ring.setAttribute("aria-hidden", "true"); document.body.appendChild(ring); }
+      tx = e.clientX; ty = e.clientY;
+      if (!ringOn) { ringOn = true; rx = tx; ry = ty; ring.classList.add("is-on"); }
+      ring.classList.toggle("is-active", !!(el && el.closest("a, button, input, .row, [role=button]")));
+      if (!rraf) rraf = requestAnimationFrame(ringLoop);
+    }
+
+    function init() {
+      syncFlags();
+      target = current = window.scrollY || 0;
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("wheel", onWheel, { passive: false });
+      document.addEventListener("pointermove", onPointer, { passive: true });
+      root.addEventListener("pointerleave", function () { tiltReset(); magReset(); hideRing(); });
+      var onChange = function () { syncFlags(); if (!on()) { px.forEach(function (it) { it.el.style.translate = ""; }); } else frameScroll(); };
+      [reduceMq, fine].forEach(function (mq) {
+        if (!mq) return;
+        if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
+      });
+    }
+    return { init: init, transition: transition, jumpTop: jumpTop, onRoute: onRoute };
   })();
 
   /* ======================================================================
@@ -972,7 +1564,10 @@
   lang = saved === "bn" || saved === "en" ? saved : "en"; // default English
   applyStaticI18n();
   initShell();
-  window.addEventListener("hashchange", function () { render(); });
+  Motion.init();
+  window.addEventListener("hashchange", function () {
+    Motion.transition(function () { render(); }, function () { return renderedPath !== currentPath(); });
+  });
   render();
   Bg.init();
 
@@ -983,6 +1578,7 @@
     setLang: setLang,
     reveal: reveal,
     countUp: countUp,
-    reducedMotion: reduced
+    reducedMotion: reduced,
+    motion: Motion
   };
 })();

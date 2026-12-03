@@ -23,8 +23,7 @@
   var app = document.getElementById("app");
   var LS_KEY = "fanush.lang";
   var lang = "en";
-  var tmTimer = null;
-  var tmDay = 20;          // Time Machine position, kept across language switches
+  var tmCleanup = null;    // set by the Time Machine view; stops its timers, frame loop and listeners
   var brokerLoaded = false; // Brokerage sample-CSV state, kept across language switches
   var WL_KEY = "fanush.watch";
   var watch = {};          // watchlist: { SMPL1: true }, mirrored to localStorage (try/catch inside storeGet/storeSet)
@@ -194,15 +193,31 @@
       "chart.start": "{n} days ago", "chart.end": "Today", "chart.signal": "Fanush signal", "chart.aria": "Price and volume chart",
       "gauge.aria": "Risk score", "g.low": "{n} low", "g.high": "{n} high",
 
+      "tm.eyebrow": "Time Machine · sample event",
       "tm.title": "Time Machine",
-      "tm.lead": "Replay a sample event from the past: when Fanush would have warned, and what happened afterwards.",
+      "tm.lead": "Press play and watch a fictional pump and crash unfold day by day. See the exact day Fanush would have raised its signal, and how long before the peak that was.",
+      "tm.label": "Sample historical event (fictional)",
       "tm.play": "▶ Play", "tm.pause": "⏸ Pause", "tm.replay": "▶ Replay",
-      "tm.day": "Day:", "tm.dayAria": "Pick a day", "tm.dl": "Day {a} / {b}",
-      "tm.now": "Current status", "tm.chartLabel": "Time Machine chart",
-      "tm.alert": "<strong>Day {d}:</strong> Fanush would have warned (score crossed 60). The price was {p} Tk then.",
-      "tm.after": "<strong>Afterwards:</strong> the price fell from a peak of {max} to {min} Tk, about {drop}% below the peak.",
-      "tm.cont": "Move further along the chart to see what happens (peak so far {peak} Tk).",
-      "tm.normal": "Still within the normal range.",
+      "tm.play.aria": "Play the replay", "tm.pause.aria": "Pause the replay", "tm.replay.aria": "Replay from the start",
+      "tm.restart": "↺ Restart", "tm.restart.aria": "Restart from the first day",
+      "tm.speed.aria": "Playback speed", "tm.speed.chip": "Playback speed {n}×",
+      "tm.scrub.aria": "Scrub through the event by day", "tm.scrub.val": "Day {d} of {n}",
+      "tm.tick.day": "Day {d}", "tm.tick.sig": "Signal · Day {d}",
+      "tm.hint": "Keyboard: Space plays or pauses, ← → step one day.",
+      "tm.chartLabel": "Time Machine price and volume chart",
+      "tm.panel": "Live readout", "tm.p.day": "Day", "tm.p.price": "Price", "tm.p.vol": "Volume vs 20-day average",
+      "tm.p.vol.v": "{x}× the average", "tm.p.risk": "Risk score", "tm.unit": "Tk",
+      "tm.toast": "Fanush would have warned here — Day {d}, price {p} Tk",
+      "tm.ms.aria": "Event timeline",
+      "tm.ms1": "Normal trading", "tm.ms1.d": "Quiet days, volume near its average", "tm.ms1.w": "Days {a}–{b}",
+      "tm.ms2": "Fanush signal", "tm.ms2.d": "Risk score crosses 60", "tm.ms2.w": "Day {d}",
+      "tm.ms3": "Crash", "tm.ms3.d": "Price falls from its peak", "tm.ms3.w": "From day {d}",
+      "tm.res.title": "Replay complete: what the data shows",
+      "tm.res.signal": "Price at signal", "tm.res.peak": "Peak price", "tm.res.low": "Lowest after peak",
+      "tm.res.fall": "Fall from peak", "tm.res.warn": "Days of warning before the peak",
+      "tm.res.day": "Day {d}", "tm.res.days": "{n} days",
+      "tm.res.sum": "Fanush's signal would have arrived on day {s}, {n} days before the price peaked on day {p}. After the peak the price fell {f}%.",
+      "tm.res.again": "↺ Watch again",
       "tm.sample": "Sample data. The final product will use regulator-verified historical events from Bangladesh.",
 
       "br.title": "Brokerage console",
@@ -369,15 +384,31 @@
       "chart.start": "{n} দিন আগে", "chart.end": "আজ", "chart.signal": "Fanush সংকেত", "chart.aria": "দাম ও লেনদেনের চার্ট",
       "gauge.aria": "ঝুঁকির স্কোর", "g.low": "{n} কম", "g.high": "{n} উচ্চ",
 
+      "tm.eyebrow": "টাইম মেশিন · নমুনা ঘটনা",
       "tm.title": "টাইম মেশিন",
-      "tm.lead": "অতীতের একটি নমুনা ঘটনা আবার চালিয়ে দেখুন: Fanush কবে সংকেত দিত, আর তার পরে কী হয়েছিল।",
+      "tm.lead": "চালান চেপে একটি কাল্পনিক পাম্প ও ধসের ঘটনা দিনে দিনে দেখুন। কোন দিনে Fanush সংকেত দিত, আর তা দামের শীর্ষের কত দিন আগে, নিজের চোখে দেখুন।",
+      "tm.label": "নমুনা ঐতিহাসিক ঘটনা (কাল্পনিক)",
       "tm.play": "▶ চালান", "tm.pause": "⏸ থামান", "tm.replay": "▶ আবার চালান",
-      "tm.day": "দিন:", "tm.dayAria": "দিন বাছাই", "tm.dl": "দিন {a} / {b}",
-      "tm.now": "এখনকার অবস্থা", "tm.chartLabel": "টাইম মেশিন চার্ট",
-      "tm.alert": "<strong>দিন {d}:</strong> Fanush সতর্ক করত (স্কোর ৬০ পার)। দাম তখন {p} টাকা।",
-      "tm.after": "<strong>পরে:</strong> দাম সর্বোচ্চ {max} থেকে নেমে {min} টাকায় পৌঁছায়, সর্বোচ্চ থেকে প্রায় {drop}% পতন।",
-      "tm.cont": "চার্টে আরও এগিয়ে দেখুন কী হয় (এখনের সর্বোচ্চ {peak} টাকা)।",
-      "tm.normal": "এখনো স্বাভাবিক সীমার মধ্যে।",
+      "tm.play.aria": "রিপ্লে চালান", "tm.pause.aria": "রিপ্লে থামান", "tm.replay.aria": "রিপ্লে শুরু থেকে আবার চালান",
+      "tm.restart": "↺ শুরু থেকে", "tm.restart.aria": "প্রথম দিন থেকে আবার শুরু করুন",
+      "tm.speed.aria": "চালানোর গতি", "tm.speed.chip": "গতি {n}×",
+      "tm.scrub.aria": "দিন ধরে ঘটনাটি এগিয়ে-পিছিয়ে দেখুন", "tm.scrub.val": "দিন {d} / {n}",
+      "tm.tick.day": "দিন {d}", "tm.tick.sig": "সংকেত · দিন {d}",
+      "tm.hint": "কীবোর্ড: Space চাপলে চালান বা থামান, ← → চাপলে এক দিন করে এগোন বা পিছোন।",
+      "tm.chartLabel": "টাইম মেশিনের দাম ও লেনদেনের চার্ট",
+      "tm.panel": "সরাসরি তথ্য", "tm.p.day": "দিন", "tm.p.price": "দাম", "tm.p.vol": "২০ দিনের গড়ের তুলনায় লেনদেন",
+      "tm.p.vol.v": "গড়ের {x} গুণ", "tm.p.risk": "ঝুঁকির স্কোর", "tm.unit": "টাকা",
+      "tm.toast": "Fanush এখানে সতর্ক করত — দিন {d}, দাম {p} টাকা",
+      "tm.ms.aria": "ঘটনার সময়রেখা",
+      "tm.ms1": "স্বাভাবিক লেনদেন", "tm.ms1.d": "শান্ত দিন, লেনদেন গড়ের কাছাকাছি", "tm.ms1.w": "দিন {a}–{b}",
+      "tm.ms2": "Fanush-এর সংকেত", "tm.ms2.d": "ঝুঁকির স্কোর ৬০ পেরোয়", "tm.ms2.w": "দিন {d}",
+      "tm.ms3": "ধস", "tm.ms3.d": "দাম শীর্ষ থেকে নামতে শুরু করে", "tm.ms3.w": "দিন {d} থেকে",
+      "tm.res.title": "রিপ্লে শেষ: ডেটা কী বলছে",
+      "tm.res.signal": "সংকেতের দিনে দাম", "tm.res.peak": "সর্বোচ্চ দাম", "tm.res.low": "শীর্ষের পরে সর্বনিম্ন",
+      "tm.res.fall": "শীর্ষ থেকে পতন", "tm.res.warn": "শীর্ষের আগে সতর্কতার দিন",
+      "tm.res.day": "দিন {d}", "tm.res.days": "{n} দিন",
+      "tm.res.sum": "Fanush-এর সংকেত আসত দিন {s}-এ, দামের শীর্ষ (দিন {p}) আসার {n} দিন আগে। শীর্ষের পরে দাম {f}% পড়ে।",
+      "tm.res.again": "↺ আবার দেখুন",
       "tm.sample": "নমুনা ডেটা। চূড়ান্ত পণ্যে এখানে বাংলাদেশে নিয়ন্ত্রক সংস্থার প্রমাণিত ঐতিহাসিক ঘটনা ব্যবহার হবে।",
 
       "br.title": "ব্রোকারেজ কনসোল",
@@ -597,6 +628,7 @@
    *   o     animate  entrance animation (line draws itself, area wipes in, bars grow). DEFAULT ON; pass
    *                  `animate: false` for anything that redraws repeatedly (Time Machine, teaser). Always off
    *                  under prefers-reduced-motion.
+   *         veil     translucent future area + playhead after `upTo` (Time Machine);  xLabels  [left, right] axis labels
    *         range    only the last N days;  h  viewBox height;  marker  day index of the signal line
    *         hover    include the crosshair layer used by chartHover();  label  accessible name
    */
@@ -623,12 +655,19 @@
       mk = '<line class="marker" x1="' + mx1 + '" x2="' + mx1 + '" y1="' + P.t + '" y2="' + (H - P.b) + '"/>' +
         '<text class="marker-label" x="' + (mx1 + 6) + '" y="' + (P.t + 12) + '">' + t("chart.signal") + "</text>";
     }
+    var veil = "", ph = "", xl = o.xLabels || [t("chart.start", { n: num(g.n) }), t("chart.end")];
+    if (o.veil) { // Time Machine: translucent "future" veil + playhead, both driven by `last`
+      var vx = X(last).toFixed(1);
+      veil = '<rect class="veil" x="' + vx + '" y="' + P.t + '" width="' + Math.max(0, W - P.r - X(last)).toFixed(1) + '" height="' + (H - P.t - P.b) + '"/>';
+      ph = '<line class="playhead" x1="' + vx + '" x2="' + vx + '" y1="' + P.t + '" y2="' + (H - P.b) + '"/>';
+    }
     var xh = o.hover ? '<g class="xh" visibility="hidden"><line class="xh-line" y1="' + P.t + '" y2="' + (H - P.b) + '"/><circle class="xh-dot" r="5"/></g>' : "";
     return '<svg class="chart' + (anim ? " chart--anim" : "") + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || t("chart.aria")) + '">' +
-      '<defs><linearGradient id="cg-area" x1="0" y1="0" x2="0" y2="1"><stop class="cg-a" offset="0"/><stop class="cg-b" offset="1"/></linearGradient></defs>' +
-      grid + bars + '<path class="area" d="' + area + '"/><path class="price-line" pathLength="1" d="' + d + '"/>' + mk + xh +
+      '<defs><linearGradient id="cg-area" x1="0" y1="0" x2="0" y2="1"><stop class="cg-a" offset="0"/><stop class="cg-b" offset="1"/></linearGradient>' +
+      (o.veil ? '<linearGradient id="cg-veil" x1="0" y1="0" x2="1" y2="0"><stop class="vl-a" offset="0"/><stop class="vl-b" offset="1"/></linearGradient>' : "") + '</defs>' +
+      grid + veil + bars + '<path class="area" d="' + area + '"/><path class="price-line" pathLength="1" d="' + d + '"/>' + ph + mk + xh +
       '<circle class="dot" cx="' + X(last).toFixed(1) + '" cy="' + Y(g.pr[last]).toFixed(1) + '" r="4.5"/>' +
-      '<text x="' + P.l + '" y="' + (H - 6) + '">' + t("chart.start", { n: num(g.n) }) + '</text><text x="' + (W - P.r) + '" y="' + (H - 6) + '" text-anchor="end">' + t("chart.end") + "</text></svg>";
+      '<text x="' + P.l + '" y="' + (H - 6) + '">' + xl[0] + '</text><text x="' + (W - P.r) + '" y="' + (H - 6) + '" text-anchor="end">' + xl[1] + "</text></svg>";
   }
 
   /**
@@ -988,7 +1027,7 @@
       /* 5. Time Machine teaser */
       section("ink",
         '<div class="tm-teaser" data-reveal><div class="tm-teaser__text"><p class="eyebrow">' + eyebrowHtml(t("land.tm.eyebrow")) + '</p><h2 class="section-title">' + accent(t("land.tm.title")) + "</h2><p class=\"lead\">" + t("land.tm.lead") + '</p><a class="btn" href="#/time-machine">' + t("land.tm.cta") + "</a></div>" +
-        '<div class="card tm-teaser__panel"><div id="tmt"></div><p class="note">' + t("land.tm.cap", { d: num(alertDay), p: num(peak), n: num(peak - alertDay) }) + "</p></div></div>", spotlightHtml()) +
+        '<div class="card tm-teaser__panel"><div id="tmt"></div><p class="note">' + t("land.tm.cap", { d: num(alertDay + 1), p: num(peak + 1), n: num(peak - alertDay) }) + "</p></div></div>", spotlightHtml()) +
       /* 6. For whom */
       section("peach", lhead(t("land.w.eyebrow"), t("land.w.title")) +
         '<div class="whom">' +
@@ -1276,48 +1315,242 @@
     $("#em").addEventListener("click", function () { msg.textContent = t("em.msg"); });
   }
 
-  /* #/time-machine — replay a sample event */
+  /* #/time-machine — cinematic replay of the fictional sample event (the one dark scene).
+     Single requestAnimationFrame loop drives: day stepping (× speed), the signal hold, and the risk tween.
+     Everything it starts (frame loop, timers, key/resize listeners) is stopped by tmCleanup() when the route changes. */
+  var TM_START = 19, TM_STEP_MS = 230, TM_HOLD_MS = 800;
+  var tm = { day: TM_START, speed: 1, playing: false, fired: false, wasPlaying: false }; // kept across language switches
+
   function timeMachine() {
-    var s = D.history, alertDay = 0, i;
+    var s = D.history, last = s.price.length - 1, i;
+    var alertDay = last, peak = 0;
     for (i = 0; i < s.risk.length; i++) if (s.risk[i] >= 60) { alertDay = i; break; }
-    var last = s.price.length - 1;
-    page(
-      '<header class="section-head"><h1 class="section-title" data-split>' + t("tm.title") + '</h1><p class="lead" data-reveal>' + t("tm.lead") + "</p></header>" +
-      '<div class="grid g2"><section class="card" data-reveal><div id="tmc"></div>' +
-      '<div class="ctrl"><button class="btn btn--plain" id="play" type="button">' + t("tm.play") + "</button>" +
-      '<label for="day" class="note">' + t("tm.day") + '</label><input id="day" type="range" min="20" max="' + last + '" value="' + tmDay + '" aria-label="' + esc(t("tm.dayAria")) + '">' +
-      '<span id="dl" class="note"></span></div></section>' +
-      '<aside class="card" data-reveal><h2>' + t("tm.now") + '</h2><div id="tmr"></div></aside></div>',
-      "ink", spotlightHtml()
-    );
-    var day = $("#day"), play = $("#play");
-    function draw() {
-      var d = +day.value, sc = Math.max.apply(null, s.risk.slice(Math.max(0, d - 20), d + 1)), out = "";
-      tmDay = d;
-      $("#tmc").innerHTML = chart(s, d, { marker: alertDay, animate: false, label: t("tm.chartLabel") });
-      $("#dl").textContent = t("tm.dl", { a: num(d), b: num(last) });
-      out += '<div class="tm-readout">' + num(sc) + "<small> / " + num(100) + "</small></div>" + badge(levelOf(sc)) + gauge(sc);
-      if (d >= alertDay) {
-        var min = Math.min.apply(null, s.price.slice(alertDay)), top = Math.max.apply(null, s.price);
-        var peak = Math.max.apply(null, s.price.slice(alertDay, d + 1));
-        out += '<div class="callout">' + t("tm.alert", { d: num(alertDay), p: num(Math.round(s.price[alertDay])) }) + "</div>";
-        if (d >= last) out += '<div class="callout">' + t("tm.after", { max: num(Math.round(top)), min: num(Math.round(min)), drop: num(Math.round((1 - min / top) * 100)) }) + "</div>";
-        else out += '<p class="note">' + t("tm.cont", { peak: num(Math.round(peak)) }) + "</p>";
-      } else out += '<p class="note">' + t("tm.normal") + "</p>";
-      out += '<p class="note" style="margin-top:var(--space-3)">' + t("tm.sample") + "</p>";
-      $("#tmr").innerHTML = out;
+    for (i = 1; i <= last; i++) if (s.price[i] > s.price[peak]) peak = i;
+    var low = peak;
+    for (i = peak; i <= last; i++) if (s.price[i] < s.price[low]) low = i;
+    // Result-card numbers, all computed from the data
+    var R = {
+      sig: s.price[alertDay], peak: s.price[peak], low: s.price[low],
+      fall: (1 - s.price[low] / s.price[peak]) * 100, warn: Math.max(0, peak - alertDay)
+    };
+    function dayN(i) { return num(i + 1); } // shown days are 1-based
+    function volRatio(d) {
+      var a = 0, n = 0, j;
+      for (j = Math.max(0, d - 20); j < d; j++) { a += s.vol[j]; n++; }
+      return n ? s.vol[d] / (a / n) : 1;
     }
-    day.addEventListener("input", draw);
-    play.addEventListener("click", function () {
-      if (tmTimer) { clearInterval(tmTimer); tmTimer = null; play.textContent = t("tm.play"); return; }
-      if (+day.value >= last) day.value = 20;
-      play.textContent = t("tm.pause");
-      tmTimer = setInterval(function () {
-        if (+day.value >= last) { clearInterval(tmTimer); tmTimer = null; play.textContent = t("tm.replay"); return; }
-        day.value = +day.value + 1; draw();
-      }, 140);
+
+    var speeds = [1, 2, 4];
+    var ms = [
+      { k: "tm.ms1", when: t("tm.ms1.w", { a: dayN(TM_START), b: dayN(Math.max(TM_START, alertDay - 1)) }) },
+      { k: "tm.ms2", when: t("tm.ms2.w", { d: dayN(alertDay) }) },
+      { k: "tm.ms3", when: t("tm.ms3.w", { d: dayN(peak) }) }
+    ];
+    var sigPct = ((alertDay - TM_START) / (last - TM_START)) * 100;
+
+    app.innerHTML = section("ink",
+      '<header class="section-head tm-head">' +
+        '<p class="eyebrow" data-reveal>' + eyebrowHtml(t("tm.eyebrow")) + "</p>" +
+        '<h1 class="section-title" data-split>' + accent(t("tm.title")) + "</h1>" +
+        '<p class="lead" data-reveal>' + t("tm.lead") + "</p>" +
+        '<p class="tm-label" data-reveal><i aria-hidden="true"></i>' + t("tm.label") + "</p></header>" +
+      '<div class="tm-grid">' +
+        '<section class="card tm-stage" data-reveal>' +
+          '<div class="tm-chartwrap"><div id="tmc"></div><span class="tm-ring" id="tm-ring" aria-hidden="true"></span></div>' +
+          '<div class="tm-ctrl">' +
+            '<button class="btn btn--plain tm-play" id="tm-play" type="button"></button>' +
+            '<button class="btn btn--ghost" id="tm-restart" type="button" aria-label="' + esc(t("tm.restart.aria")) + '">' + t("tm.restart") + "</button>" +
+            '<div class="tm-speed" role="group" aria-label="' + esc(t("tm.speed.aria")) + '">' +
+              speeds.map(function (n) {
+                return '<button type="button" data-speed="' + n + '" aria-pressed="' + (tm.speed === n) + '" aria-label="' + esc(t("tm.speed.chip", { n: num(n) })) + '">' + num(n) + "×</button>";
+              }).join("") + "</div></div>" +
+          '<div class="tm-scrub"><input id="tm-day" type="range" min="' + TM_START + '" max="' + last + '" step="1" value="' + tm.day + '" aria-label="' + esc(t("tm.scrub.aria")) + '">' +
+            '<div class="tm-ticks" aria-hidden="true"><span class="t0">' + t("tm.tick.day", { d: dayN(TM_START) }) + '</span><span class="ts" style="left:' + sigPct.toFixed(1) + '%">' +
+            t("tm.tick.sig", { d: dayN(alertDay) }) + '</span><span class="t1">' + t("tm.tick.day", { d: dayN(last) }) + "</span></div></div>" +
+          '<p class="note tm-hint">' + t("tm.hint") + "</p>" +
+          '<ol class="tm-ms" aria-label="' + esc(t("tm.ms.aria")) + '">' +
+            ms.map(function (m, k) {
+              return '<li class="tm-ms__' + (k + 1) + '"><span class="tm-ms__when">' + m.when + "</span><b>" + t(m.k) + "</b><p>" + t(m.k + ".d") + "</p></li>";
+            }).join("") + "</ol>" +
+        "</section>" +
+        '<aside class="card tm-panel" id="tm-panel" data-reveal aria-label="' + esc(t("tm.panel")) + '">' +
+          '<h2 class="mono-label">' + t("tm.panel") + "</h2>" +
+          '<div class="tm-metric"><span class="tm-k">' + t("tm.p.day") + '</span><span class="tm-v" id="tm-pday"></span></div>' +
+          '<div class="tm-metric"><span class="tm-k">' + t("tm.p.price") + '</span><span class="tm-v" id="tm-pprice"></span></div>' +
+          '<div class="tm-metric"><span class="tm-k">' + t("tm.p.vol") + '</span><span class="tm-v tm-v--sm" id="tm-pvol"></span></div>' +
+          '<div class="tm-metric"><span class="tm-k">' + t("tm.p.risk") + '</span>' +
+            '<div class="tm-riskrow"><div class="tm-readout" id="tm-prisk"></div><span id="tm-badge"></span></div>' +
+            '<div id="tm-gauge">' + gauge(0) + "</div></div>" +
+          '<p class="note tm-sample">' + t("tm.sample") + "</p>" +
+        "</aside></div>" +
+      '<section class="card tm-result" id="tm-res" aria-live="polite"></section>' +
+      '<div class="tm-toast" id="tm-toast" role="status" aria-live="polite"></div>',
+      spotlightHtml(), "tm"
+    );
+
+    var slider = $("#tm-day"), playBtn = $("#tm-play"), ring = $("#tm-ring"), panel = $("#tm-panel"),
+        toast = $("#tm-toast"), res = $("#tm-res"), chartBox = $("#tmc"), badgeBox = $("#tm-badge"),
+        gaugeEl = $(".gauge", $("#tm-gauge")), gaugeKnob = $("i", gaugeEl), msEls = $$(".tm-ms li", app);
+    var raf = 0, lastTs = 0, nowTs = 0, acc = 0, holdUntil = 0, shown = s.risk[tm.day], target = shown, shownLevel = "", timers = [], narrow = window.innerWidth < 560;
+
+    function later(fn, ms) { var id = setTimeout(function () { timers = timers.filter(function (x) { return x !== id; }); fn(); }, ms); timers.push(id); return id; }
+    var toastTimer = 0, flashTimer = 0, ringTimer = 0;
+
+    function syncPlay() {
+      var key = tm.playing ? "pause" : tm.day >= last ? "replay" : "play";
+      playBtn.textContent = t("tm." + key);
+      playBtn.setAttribute("aria-label", t("tm." + key + ".aria"));
+      playBtn.setAttribute("aria-pressed", String(tm.playing));
+    }
+    function kick() { if (!raf) { lastTs = 0; raf = requestAnimationFrame(loop); } }
+    function pause() { tm.playing = false; syncPlay(); }
+    function play() {
+      if (tm.day >= last) setDay(TM_START);
+      tm.playing = true; acc = 0; syncPlay(); kick();
+    }
+
+    function hideToast() { clearTimeout(toastTimer); toast.classList.remove("is-on"); }
+    function fireSignal(hold) {
+      toast.textContent = t("tm.toast", { d: dayN(alertDay), p: num(R.sig, 1) });
+      toast.classList.add("is-on");
+      clearTimeout(toastTimer); toastTimer = later(hideToast, 5000);
+      ring.classList.remove("pulse"); void ring.offsetWidth; ring.classList.add("pulse");
+      clearTimeout(ringTimer); ringTimer = later(function () { ring.classList.remove("pulse"); }, 3000);
+      panel.classList.add("is-flash");
+      clearTimeout(flashTimer); flashTimer = later(function () { panel.classList.remove("is-flash"); }, 1600);
+      if (hold) holdUntil = (nowTs || performance.now()) + TM_HOLD_MS;
+    }
+
+    function drawChart() {
+      var d = tm.day, H = narrow ? 300 : 330;
+      var o = { marker: alertDay, animate: false, veil: true, h: H, xLabels: [t("tm.tick.day", { d: dayN(0) }), t("tm.tick.day", { d: dayN(last) })],
+        label: t("tm.chartLabel") + ", " + t("tm.scrub.val", { d: dayN(d), n: num(last + 1) }) };
+      chartBox.innerHTML = chart(s, d, o);
+      if (d >= alertDay) {
+        var g = chartGeom(s, d, o);
+        ring.style.left = ((g.X(alertDay) / g.W) * 100).toFixed(2) + "%";
+        ring.style.top = ((g.Y(g.pr[alertDay]) / g.H) * 100).toFixed(2) + "%";
+        ring.classList.add("on");
+      } else { ring.classList.remove("on", "pulse"); }
+    }
+
+    function paintRisk() {
+      var v = Math.round(shown), lv = levelOf(v);
+      $("#tm-prisk").innerHTML = num(v) + "<small> / " + num(100) + "</small>";
+      gaugeKnob.style.left = "calc(" + shown.toFixed(1) + "% - 3px)";
+      gaugeEl.setAttribute("aria-valuenow", v);
+      if (lv !== shownLevel) { shownLevel = lv; badgeBox.innerHTML = badge(lv); }
+    }
+
+    function paintText() {
+      var d = tm.day, st = d < alertDay ? 0 : d < peak ? 1 : 2;
+      $("#tm-pday").innerHTML = num(d + 1) + "<small> / " + num(last + 1) + "</small>";
+      $("#tm-pprice").innerHTML = num(s.price[d], 1) + " <small>" + t("tm.unit") + "</small>";
+      $("#tm-pvol").textContent = t("tm.p.vol.v", { x: num(volRatio(d), 1) });
+      slider.setAttribute("aria-valuetext", t("tm.scrub.val", { d: dayN(d), n: num(last + 1) }));
+      msEls.forEach(function (li, k) {
+        li.classList.toggle("is-done", k < st); li.classList.toggle("is-active", k === st);
+        if (k === st) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      });
+      if (d >= last) {
+        if (!res.firstChild) {
+          res.innerHTML = '<h2>' + t("tm.res.title") + "</h2>" +
+            '<div class="tm-stats">' +
+              '<div class="tm-stat"><span class="tm-k">' + t("tm.res.signal") + "</span><b>" + num(R.sig, 1) + " " + t("tm.unit") + "</b><small>" + t("tm.res.day", { d: dayN(alertDay) }) + "</small></div>" +
+              '<div class="tm-stat"><span class="tm-k">' + t("tm.res.peak") + "</span><b>" + num(R.peak, 1) + " " + t("tm.unit") + "</b><small>" + t("tm.res.day", { d: dayN(peak) }) + "</small></div>" +
+              '<div class="tm-stat"><span class="tm-k">' + t("tm.res.low") + "</span><b>" + num(R.low, 1) + " " + t("tm.unit") + "</b><small>" + t("tm.res.day", { d: dayN(low) }) + "</small></div>" +
+              '<div class="tm-stat tm-stat--hot"><span class="tm-k">' + t("tm.res.fall") + "</span><b>−" + num(R.fall, 1) + "%</b></div>" +
+              '<div class="tm-stat tm-stat--hl"><span class="tm-k">' + t("tm.res.warn") + "</span><b>" + t("tm.res.days", { n: num(R.warn) }) + "</b></div></div>" +
+            '<p class="lead">' + t("tm.res.sum", { s: dayN(alertDay), n: num(R.warn), p: dayN(peak), f: num(R.fall, 1) }) + "</p>" +
+            '<button class="btn btn--plain" id="tm-again" type="button">' + t("tm.res.again") + "</button>";
+          $("#tm-again").addEventListener("click", restart);
+        }
+      } else if (res.firstChild) res.innerHTML = "";
+    }
+
+    /** Move the playhead to day d. opts.hold: stepping during playback (the signal pauses the replay); opts.quiet: no signal effects. */
+    function setDay(d, opts) {
+      opts = opts || {};
+      d = Math.max(TM_START, Math.min(last, d));
+      tm.day = d; slider.value = d;
+      if (d < alertDay) { if (tm.fired) { tm.fired = false; hideToast(); } } // scrubbing back re-arms the signal
+      else if (!tm.fired) { tm.fired = true; if (!opts.quiet) fireSignal(opts.hold); }
+      drawChart(); paintText();
+      target = s.risk[d];
+      if (reduced()) { shown = target; paintRisk(); } else kick();
+      syncPlay();
+    }
+
+    function restart() {
+      setDay(TM_START); pause(); holdUntil = 0;
+      if (!reduced()) play();
+    }
+
+    function loop(ts) {
+      raf = -1; nowTs = ts; // -1 = "inside a frame": setDay()'s kick() must not queue a second chain
+      var dt = Math.min(100, lastTs ? ts - lastTs : 16); lastTs = ts;
+      if (tm.playing && ts >= holdUntil) {
+        acc += dt * tm.speed;
+        while (acc >= TM_STEP_MS && tm.playing) {
+          acc -= TM_STEP_MS;
+          setDay(tm.day + 1, { hold: true });
+          if (tm.day >= last) { pause(); break; }
+          if (ts < holdUntil) { acc = 0; break; }
+        }
+      }
+      var moving = Math.abs(target - shown) > 0.05;
+      shown = moving ? shown + (target - shown) * (1 - Math.exp(-dt / 110)) : target;
+      paintRisk();
+      raf = (tm.playing || moving || ts < holdUntil) ? requestAnimationFrame(loop) : 0;
+    }
+
+    function userStep(delta) { pause(); setDay(tm.day + delta); }
+
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var el = e.target && e.target.closest ? e.target : document.body;
+      if (e.key === " " || e.code === "Space") {
+        if (el.closest("button, a, select, textarea, input:not([type=range]), [contenteditable]")) return; // those handle Space themselves
+        e.preventDefault(); if (tm.playing) pause(); else play();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        if (el.closest("select, textarea, input, [contenteditable]")) return; // the slider steps by one day natively
+        e.preventDefault(); userStep(e.key === "ArrowRight" ? 1 : -1);
+      }
+    }
+    function onResize() {
+      var n = window.innerWidth < 560;
+      if (n !== narrow) { narrow = n; drawChart(); }
+    }
+
+    playBtn.addEventListener("click", function () { if (tm.playing) pause(); else play(); });
+    $("#tm-restart").addEventListener("click", restart);
+    $$(".tm-speed button", app).forEach(function (b) {
+      b.addEventListener("click", function () {
+        tm.speed = +b.getAttribute("data-speed");
+        $$(".tm-speed button", app).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      });
     });
-    draw();
+    slider.addEventListener("input", function () { pause(); setDay(+slider.value); });
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+
+    tmCleanup = function () {
+      tm.wasPlaying = tm.playing; tm.playing = false;
+      if (raf > 0) cancelAnimationFrame(raf); raf = 0;
+      timers.forEach(clearTimeout); timers = [];
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+      tmCleanup = null;
+    };
+
+    // Entering the page afresh starts at the beginning; a language switch keeps the position.
+    if (!silentRender) { tm.day = TM_START; tm.fired = false; tm.wasPlaying = false; }
+    shown = target = s.risk[tm.day];
+    setDay(tm.day, { quiet: true });
+    paintRisk();
+    if (silentRender ? tm.wasPlaying : !reduced()) {
+      if (silentRender) play(); else later(play, 700); // brief beat before the film starts
+    }
   }
 
   /* #/brokerage — compliance console */
@@ -1374,7 +1607,7 @@
   }
 
   function cleanupView() {
-    if (tmTimer) { clearInterval(tmTimer); tmTimer = null; }
+    if (tmCleanup) tmCleanup();
     if (teaserTimer) { clearInterval(teaserTimer); teaserTimer = null; }
     if (teaserIO) { teaserIO.disconnect(); teaserIO = null; }
   }

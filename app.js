@@ -26,7 +26,10 @@
   var tmTimer = null;
   var tmDay = 20;          // Time Machine position, kept across language switches
   var brokerLoaded = false; // Brokerage sample-CSV state, kept across language switches
-  var watch = {};
+  var WL_KEY = "fanush.watch";
+  var watch = {};          // watchlist: { SMPL1: true }, mirrored to localStorage (try/catch inside storeGet/storeSet)
+  var stockRange = 90;     // chart range chosen on the stock page (30 / 60 / 90 days), kept across language switches
+  var silentRender = false; // true while render() re-draws in place (language switch): skip entrance animations
 
   var reduceMq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function reduced() { return !!(reduceMq && reduceMq.matches); }
@@ -41,6 +44,12 @@
 
   function storeGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function storeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked: ignore */ } }
+  (function loadWatch() {
+    try {
+      var a = JSON.parse(storeGet("fanush.watch") || "[]");
+      if (Array.isArray(a)) a.forEach(function (id) { if (typeof id === "string" && byId(id)) watch[id] = true; });
+    } catch (e) { /* bad or missing data: start empty */ }
+  })();
 
   /* ======================================================================
      2. T dictionary and i18n
@@ -141,6 +150,30 @@
       "dash.eyebrow": "Market dashboard · sample data",
       "dash.title": "Know before you buy whether a stock looks abnormal",
       "dash.lead": "Fanush analyses DSE price and trading patterns every day and gives a risk signal with reasons, in plain language.",
+      "dash.greet.m": "Good morning", "dash.greet.a": "Good afternoon", "dash.greet.e": "Good evening",
+      "dash.hello": "{g}. Here is where trading looks unusual today.",
+      "search.sugg": "Stock suggestions",
+      "search.hint": "Use the up and down arrow keys to move through suggestions, Enter to open one, Escape to close.",
+      "heat.title": "Market heat strip", "heat.sub": "One tile per sample stock, tinted by today's risk. Select a tile to open it.",
+      "heat.aria": "{id}, {lv}, risk score {n}",
+      "st.mon": "Stocks monitored", "st.mon.s": "sample stocks, SMPL1–SMPL5",
+      "st.high": "High-risk today", "st.high.s": "score 70 or above",
+      "st.mid": "Medium-risk today", "st.mid.s": "score 40 to 69",
+      "list.spark": "last 30 days",
+      "wlc.title": "Your watchlist", "wlc.empty.h": "Nothing on your watchlist yet",
+      "wlc.empty.p": "Open a stock and tap the star. The lanterns you follow will glow here.",
+      "wlc.browse": "Find a stock", "wlc.remove": "Remove {id} from watchlist", "wlc.note": "Saved on this device only (prototype).",
+      "stock.eyebrow": "Stock risk · sample data", "stock.cat": "Category", "stock.float": "Free float", "stock.eps": "EPS",
+      "stock.pv": "Price & volume", "range.aria": "Chart range", "range.30": "30D", "range.60": "60D", "range.90": "90D",
+      "chart.day": "Day {d} of {n}", "chart.price": "Price", "chart.vol": "Volume", "chart.abn": "Abnormal day",
+      "chart.kbd": "{name}: interactive chart. Use the left and right arrow keys to read each day.",
+      "chart.hint": "Hover over the chart, or focus it and use the ← → keys to read each day.",
+      "rk.price": "Price", "rk.volume": "Volume", "rk.float": "Float", "rk.earn": "Earnings", "rk.ok": "Normal",
+      "sim.title": "Similar past pattern", "sim.tag": "Fictional sample",
+      "sim.hi": "In a fictional sample event, a similar mix of a volume spike and a sharp price rise was followed by a fall of about {drop}% from the peak.",
+      "sim.lo": "No unusual pattern right now. You can still replay the fictional sample event to see how a warning looks.",
+      "sim.cta": "Replay in Time Machine", "sim.note": "Fictional sample data. Not a real company or event.",
+      "al.title": "Alerts", "al.lead": "Get a nudge when this stock's risk rises.",
       "search.ph": "Enter a stock code or name (e.g. SMPL1)", "search.aria": "Search stocks", "search.btn": "Search",
       "search.none": "No match for \"{q}\" (the sample only has SMPL1–SMPL5).",
       "list.title": "Today's risk list",
@@ -149,16 +182,16 @@
 
       "back": "← All stocks",
       "stock.meta": "Category {cat} · free float {f}% · EPS: {eps}",
-      "stock.chartLabel": "{name}: 90-day price and volume",
-      "stock.legend": "Orange line = price · bars = trading volume (red = abnormal day)",
+      "stock.chartLabel": "{name}: {n}-day price and volume",
+      "stock.legend": "Black line = price · bars = trading volume (red = abnormal day)",
       "score.title": "Risk score", "why.title": "Why this score?",
       "wl.add": "Add to watchlist", "wl.on": "On watchlist ✓",
-      "wl.msgOn": "Added (prototype: not saved).", "wl.msgOff": "Removed.",
+      "wl.msgOn": "Added. Saved on this device only (prototype).", "wl.msgOff": "Removed.",
       "em.btn": "Email alert",
       "em.msg": "Prototype: in the final product you will get an email when the risk rises.",
       "remember": "<strong>Remember:</strong> this is not proof of manipulation and not buy/sell advice. It is only a signal of unusual trading patterns.",
 
-      "chart.start": "90 days ago", "chart.end": "Today", "chart.signal": "Fanush signal", "chart.aria": "Price and volume chart",
+      "chart.start": "{n} days ago", "chart.end": "Today", "chart.signal": "Fanush signal", "chart.aria": "Price and volume chart",
       "gauge.aria": "Risk score", "g.low": "{n} low", "g.high": "{n} high",
 
       "tm.title": "Time Machine",
@@ -292,6 +325,30 @@
       "dash.eyebrow": "বাজার ড্যাশবোর্ড · নমুনা ডেটা",
       "dash.title": "কেনার আগে জানুন, শেয়ারটিতে অস্বাভাবিকতা আছে কি না",
       "dash.lead": "Fanush প্রতিদিন DSE-র দাম ও লেনদেনের ধরন বিশ্লেষণ করে অস্বাভাবিক ঝুঁকির সংকেত দেয়, সহজ বাংলায় কারণসহ।",
+      "dash.greet.m": "শুভ সকাল", "dash.greet.a": "শুভ বিকেল", "dash.greet.e": "শুভ সন্ধ্যা",
+      "dash.hello": "{g}। আজ কোথায় লেনদেন অস্বাভাবিক দেখাচ্ছে, দেখে নিন।",
+      "search.sugg": "শেয়ারের পরামর্শ",
+      "search.hint": "পরামর্শের তালিকায় যেতে ওপর-নিচ তীর কী, খুলতে Enter, বন্ধ করতে Escape চাপুন।",
+      "heat.title": "বাজারের তাপ-রেখা", "heat.sub": "প্রতিটি নমুনা শেয়ারের জন্য একটি টাইল, আজকের ঝুঁকি অনুযায়ী রঙিন। খুলতে টাইল বেছে নিন।",
+      "heat.aria": "{id}, {lv}, ঝুঁকির স্কোর {n}",
+      "st.mon": "পর্যবেক্ষণে থাকা শেয়ার", "st.mon.s": "নমুনা শেয়ার, SMPL1–SMPL5",
+      "st.high": "আজ উচ্চ ঝুঁকি", "st.high.s": "স্কোর ৭০ বা তার বেশি",
+      "st.mid": "আজ মাঝারি ঝুঁকি", "st.mid.s": "স্কোর ৪০ থেকে ৬৯",
+      "list.spark": "গত ৩০ দিন",
+      "wlc.title": "আপনার ওয়াচলিস্ট", "wlc.empty.h": "ওয়াচলিস্টে এখনো কিছু নেই",
+      "wlc.empty.p": "একটি শেয়ার খুলে তারা চিহ্নে চাপুন। যেগুলো অনুসরণ করবেন, সেই ফানুসগুলো এখানে জ্বলবে।",
+      "wlc.browse": "শেয়ার খুঁজুন", "wlc.remove": "ওয়াচলিস্ট থেকে {id} সরান", "wlc.note": "শুধু এই ডিভাইসে সংরক্ষিত (প্রোটোটাইপ)।",
+      "stock.eyebrow": "শেয়ারের ঝুঁকি · নমুনা ডেটা", "stock.cat": "ক্যাটাগরি", "stock.float": "ফ্রি ফ্লোট", "stock.eps": "আয় (EPS)",
+      "stock.pv": "দাম ও লেনদেন", "range.aria": "চার্টের সময়সীমা", "range.30": "৩০ দিন", "range.60": "৬০ দিন", "range.90": "৯০ দিন",
+      "chart.day": "দিন {d} / {n}", "chart.price": "দাম", "chart.vol": "লেনদেন", "chart.abn": "অস্বাভাবিক দিন",
+      "chart.kbd": "{name}: ইন্টারেক্টিভ চার্ট। প্রতিটি দিনের তথ্য পড়তে বাম ও ডান তীর কী চাপুন।",
+      "chart.hint": "চার্টের ওপর মাউস নিন, অথবা ফোকাস করে ← → চেপে প্রতিটি দিন দেখুন।",
+      "rk.price": "দাম", "rk.volume": "লেনদেন", "rk.float": "ফ্লোট", "rk.earn": "আয়", "rk.ok": "স্বাভাবিক",
+      "sim.title": "অতীতের অনুরূপ ধরন", "sim.tag": "কাল্পনিক নমুনা",
+      "sim.hi": "একটি কাল্পনিক নমুনা ঘটনায় লেনদেনের হঠাৎ উল্লম্ফন ও দামের দ্রুত বৃদ্ধির এমন মিশ্রণের পর দাম সর্বোচ্চ থেকে প্রায় {drop}% কমেছিল।",
+      "sim.lo": "এই মুহূর্তে অস্বাভাবিক কোনো ধরন নেই। তবু কাল্পনিক নমুনা ঘটনাটি আবার চালিয়ে দেখতে পারেন, সতর্কতা কেমন দেখায়।",
+      "sim.cta": "টাইম মেশিনে আবার চালান", "sim.note": "কাল্পনিক নমুনা ডেটা। কোনো বাস্তব কোম্পানি বা ঘটনা নয়।",
+      "al.title": "সতর্কতা", "al.lead": "এই শেয়ারের ঝুঁকি বাড়লে জানতে পারবেন।",
       "search.ph": "শেয়ারের কোড বা নাম লিখুন (যেমন SMPL1)", "search.aria": "শেয়ার খুঁজুন", "search.btn": "খুঁজুন",
       "search.none": "\"{q}\" পাওয়া যায়নি (নমুনায় শুধু SMPL1–SMPL5 আছে)।",
       "list.title": "আজকের ঝুঁকির তালিকা",
@@ -300,16 +357,16 @@
 
       "back": "← সব শেয়ার",
       "stock.meta": "ক্যাটাগরি {cat} · ফ্লোট {f}% · আয় (EPS): {eps}",
-      "stock.chartLabel": "{name} এর ৯০ দিনের দাম ও লেনদেন",
-      "stock.legend": "কমলা রেখা = দাম · নিচের স্তম্ভ = লেনদেনের পরিমাণ (লাল = অস্বাভাবিক দিন)",
+      "stock.chartLabel": "{name} এর {n} দিনের দাম ও লেনদেন",
+      "stock.legend": "কালো রেখা = দাম · নিচের স্তম্ভ = লেনদেনের পরিমাণ (লাল = অস্বাভাবিক দিন)",
       "score.title": "ঝুঁকির স্কোর", "why.title": "কেন এই স্কোর?",
       "wl.add": "ওয়াচলিস্টে যোগ করুন", "wl.on": "ওয়াচলিস্টে আছে ✓",
-      "wl.msgOn": "যোগ হয়েছে (প্রোটোটাইপ: সংরক্ষণ হয় না)।", "wl.msgOff": "সরানো হয়েছে।",
+      "wl.msgOn": "যোগ হয়েছে। শুধু এই ডিভাইসে সংরক্ষিত (প্রোটোটাইপ)।", "wl.msgOff": "সরানো হয়েছে।",
       "em.btn": "ইমেইল অ্যালার্ট",
       "em.msg": "প্রোটোটাইপ: চূড়ান্ত পণ্যে ঝুঁকি বাড়লে ইমেইলে সতর্কতা আসবে।",
       "remember": "<strong>মনে রাখুন:</strong> এটি কারসাজির প্রমাণ নয় এবং কেনা-বেচার পরামর্শও নয়। শুধু লেনদেনের ধরনে অস্বাভাবিকতার সংকেত।",
 
-      "chart.start": "৯০ দিন আগে", "chart.end": "আজ", "chart.signal": "Fanush সংকেত", "chart.aria": "দাম ও লেনদেনের চার্ট",
+      "chart.start": "{n} দিন আগে", "chart.end": "আজ", "chart.signal": "Fanush সংকেত", "chart.aria": "দাম ও লেনদেনের চার্ট",
       "gauge.aria": "ঝুঁকির স্কোর", "g.low": "{n} কম", "g.high": "{n} উচ্চ",
 
       "tm.title": "টাইম মেশিন",
@@ -372,7 +429,7 @@
     return lang === "bn" ? s.replace(/\d/g, function (c) { return "০১২৩৪৫৬৭৮৯"[c]; }) : s;
   }
 
-  function badge(level) { return '<span class="badge badge--' + level + '">' + t("lv." + level) + "</span>"; }
+  function badge(level, cls) { return '<span class="badge badge--' + level + (cls ? " " + cls : "") + '">' + t("lv." + level) + "</span>"; }
   function sd(id) { return t("data." + id); } // translated stock record
 
   /** Fill every [data-i18n] / [data-i18n-aria] in the static shell, plus <html lang>, title and meta. */
@@ -517,41 +574,174 @@
   /* ======================================================================
      4. Chart & gauge renderers (SVG strings; colours come from CSS classes/tokens)
      ====================================================================== */
+  /** Geometry shared by chart() and the hover layer. o.range = show only the last N days; o.h = viewBox height. */
+  function chartGeom(s, upTo, o) {
+    o = o || {};
+    var full = s.price.length, from = o.range ? Math.max(0, full - o.range) : 0;
+    var pr = s.price.slice(from), vol = s.vol.slice(from), risk = s.risk.slice(from);
+    var n = pr.length, last = Math.max(0, Math.min(upTo === undefined ? full - 1 : upTo, full - 1) - from);
+    var W = window.innerWidth < 560 ? 340 : 640, H = o.h || 260, P = { l: 44, r: 12, t: 12, b: 24 }, VH = Math.round(H * 0.192);
+    var mn = Math.min.apply(null, pr) * 0.95, mx = Math.max.apply(null, pr) * 1.05, vmax = Math.max.apply(null, vol);
+    var ph = H - P.t - P.b - VH - 8;
+    return {
+      W: W, H: H, P: P, VH: VH, full: full, from: from, n: n, last: last, pr: pr, vol: vol, risk: risk, mn: mn, mx: mx, vmax: vmax, ph: ph,
+      X: function (i) { return P.l + (i / (n - 1)) * (W - P.l - P.r); },
+      Y: function (v) { return P.t + (1 - (v - mn) / (mx - mn)) * ph; }
+    };
+  }
+
+  /**
+   * chart(s, upTo, o) — reusable price + volume chart, returned as an SVG string (colours come from CSS tokens).
+   *   s     {price[], vol[], risk[]}; days with risk >= 60 get red volume bars
+   *   upTo  last day index to draw (default: all) — the Time Machine passes a growing value each frame
+   *   o     animate  entrance animation (line draws itself, area wipes in, bars grow). DEFAULT ON; pass
+   *                  `animate: false` for anything that redraws repeatedly (Time Machine, teaser). Always off
+   *                  under prefers-reduced-motion.
+   *         range    only the last N days;  h  viewBox height;  marker  day index of the signal line
+   *         hover    include the crosshair layer used by chartHover();  label  accessible name
+   */
   function chart(s, upTo, o) {
     o = o || {};
-    var W = 640, H = 260, P = { l: 44, r: 12, t: 12, b: 24 }, VH = 50;
-    var n = s.price.length, last = Math.min(upTo === undefined ? n - 1 : upTo, n - 1);
-    var pr = s.price, mn = Math.min.apply(null, pr) * 0.95, mx = Math.max.apply(null, pr) * 1.05;
-    var vmax = Math.max.apply(null, s.vol);
-    var ph = H - P.t - P.b - VH - 8;
-    function X(i) { return P.l + (i / (n - 1)) * (W - P.l - P.r); }
-    function Y(v) { return P.t + (1 - (v - mn) / (mx - mn)) * ph; }
-    var d = "", i, bars = "", grid = "";
-    for (i = 0; i <= last; i++) d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(pr[i]).toFixed(1);
+    var g = chartGeom(s, upTo, o), P = g.P, W = g.W, H = g.H, X = g.X, Y = g.Y, last = g.last;
+    var anim = o.animate !== false && !reduced();
+    var d = "", bars = "", grid = "", i, baseY = (P.t + g.ph).toFixed(1);
+    for (i = 0; i <= last; i++) d += (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(g.pr[i]).toFixed(1);
+    var area = d + "L" + X(last).toFixed(1) + " " + baseY + "L" + X(0).toFixed(1) + " " + baseY + "Z";
+    var bw = Math.max(1.4, Math.min(4, ((W - P.l - P.r) / g.n) * 0.7));
     for (i = 0; i <= last; i++) {
-      var bh = (s.vol[i] / vmax) * VH, hot = s.risk[i] >= 60;
-      bars += '<rect class="bar' + (hot ? " hot" : "") + '" x="' + (X(i) - 2).toFixed(1) + '" y="' + (H - P.b - bh).toFixed(1) + '" width="4" height="' + bh.toFixed(1) + '"/>';
+      var bh = (g.vol[i] / g.vmax) * g.VH, hot = g.risk[i] >= 60;
+      bars += '<rect class="bar' + (hot ? " hot" : "") + '"' + (anim ? ' style="--i:' + i + '"' : "") + ' x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + (H - P.b - bh).toFixed(1) + '" width="' + bw.toFixed(2) + '" height="' + bh.toFixed(1) + '"/>';
     }
     for (i = 0; i < 4; i++) {
-      var gv = mn + ((mx - mn) * i) / 3, gy = Y(gv);
+      var gv = g.mn + ((g.mx - g.mn) * i) / 3, gy = Y(gv);
       grid += '<line class="grid-line" x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"/>' +
         '<text x="' + (P.l - 6) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + num(Math.round(gv)) + "</text>";
     }
-    var mk = "";
-    if (o.marker !== undefined && o.marker <= last) {
-      var mx1 = X(o.marker);
+    var mk = "", mi = o.marker === undefined ? -1 : o.marker - g.from;
+    if (mi >= 0 && mi <= last) {
+      var mx1 = X(mi);
       mk = '<line class="marker" x1="' + mx1 + '" x2="' + mx1 + '" y1="' + P.t + '" y2="' + (H - P.b) + '"/>' +
         '<text class="marker-label" x="' + (mx1 + 6) + '" y="' + (P.t + 12) + '">' + t("chart.signal") + "</text>";
     }
-    return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || t("chart.aria")) + '">' +
-      grid + bars + '<path class="price-line" d="' + d + '"/>' + mk +
-      '<circle class="dot" cx="' + X(last).toFixed(1) + '" cy="' + Y(pr[last]).toFixed(1) + '" r="4.5"/>' +
-      '<text x="' + P.l + '" y="' + (H - 6) + '">' + t("chart.start") + '</text><text x="' + (W - P.r) + '" y="' + (H - 6) + '" text-anchor="end">' + t("chart.end") + "</text></svg>";
+    var xh = o.hover ? '<g class="xh" visibility="hidden"><line class="xh-line" y1="' + P.t + '" y2="' + (H - P.b) + '"/><circle class="xh-dot" r="5"/></g>' : "";
+    return '<svg class="chart' + (anim ? " chart--anim" : "") + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.label || t("chart.aria")) + '">' +
+      '<defs><linearGradient id="cg-area" x1="0" y1="0" x2="0" y2="1"><stop class="cg-a" offset="0"/><stop class="cg-b" offset="1"/></linearGradient></defs>' +
+      grid + bars + '<path class="area" d="' + area + '"/><path class="price-line" pathLength="1" d="' + d + '"/>' + mk + xh +
+      '<circle class="dot" cx="' + X(last).toFixed(1) + '" cy="' + Y(g.pr[last]).toFixed(1) + '" r="4.5"/>' +
+      '<text x="' + P.l + '" y="' + (H - 6) + '">' + t("chart.start", { n: num(g.n) }) + '</text><text x="' + (W - P.r) + '" y="' + (H - 6) + '" text-anchor="end">' + t("chart.end") + "</text></svg>";
   }
 
+  /**
+   * chartHover(wrap, getState) — crosshair + tooltip for a chart drawn by chart(..., {hover:true}) inside `wrap`.
+   * `wrap` must be focusable (tabindex=0) and contain .chart-host (the svg), .ctip (tooltip) and .chart-live (sr-only aria-live).
+   * `getState()` returns {g: chartGeom(...)} for the chart currently shown, so it survives range changes.
+   * Pointer/touch: move over the chart. Keyboard: focus it, then ← → Home End; Esc hides.
+   */
+  function chartHover(wrap, getState) {
+    var tip = $(".ctip", wrap), live = $(".chart-live", wrap), cur = -1;
+    function svg() { return $("svg.chart", wrap); }
+    function hide() {
+      cur = -1; tip.hidden = true;
+      var xh = $(".xh", wrap);
+      if (xh) xh.setAttribute("visibility", "hidden");
+    }
+    function show(i, speak) {
+      var sv = svg(), g = getState().g;
+      if (!sv || !g) return;
+      i = Math.max(0, Math.min(g.last, i)); cur = i;
+      var x = g.X(i), y = g.Y(g.pr[i]), hot = g.risk[i] >= 60, xh = $(".xh", sv);
+      if (xh) {
+        var ln = $(".xh-line", xh), dt = $(".xh-dot", xh);
+        ln.setAttribute("x1", x.toFixed(1)); ln.setAttribute("x2", x.toFixed(1));
+        dt.setAttribute("cx", x.toFixed(1)); dt.setAttribute("cy", y.toFixed(1));
+        xh.setAttribute("visibility", "visible");
+      }
+      var day = t("chart.day", { d: num(g.from + i + 1), n: num(g.full) });
+      tip.innerHTML = "<b>" + day + "</b><span>" + t("chart.price") + " <i>" + num(g.pr[i], 1) + "</i></span><span>" +
+        t("chart.vol") + " <i>" + num(g.vol[i], 0, true) + "</i></span>" + (hot ? "<em>" + t("chart.abn") + "</em>" : "");
+      tip.hidden = false;
+      var r = sv.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      var px = r.left - wr.left + (x / g.W) * r.width, py = r.top - wr.top + (y / g.H) * r.height;
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = Math.max(0, Math.min(wr.width - tw, px - tw / 2)).toFixed(0) + "px";
+      tip.style.top = (py - th - 14 < 0 ? py + 14 : py - th - 14).toFixed(0) + "px";
+      if (speak) live.textContent = day + ": " + t("chart.price") + " " + num(g.pr[i], 1) + ", " + t("chart.vol") + " " + num(g.vol[i], 0, true) + (hot ? ", " + t("chart.abn") : "");
+    }
+    function fromPointer(e) {
+      var sv = svg(), g = getState().g;
+      if (!sv || !g) return;
+      var r = sv.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * g.W;
+      show(Math.round(((x - g.P.l) / (g.W - g.P.l - g.P.r)) * (g.n - 1)));
+    }
+    wrap.addEventListener("pointermove", fromPointer);
+    wrap.addEventListener("pointerdown", fromPointer);
+    wrap.addEventListener("pointerleave", function () { if (document.activeElement !== wrap) hide(); });
+    wrap.addEventListener("focus", function () { if (cur < 0) show(getState().g.last, true); });
+    wrap.addEventListener("blur", hide);
+    wrap.addEventListener("keydown", function (e) {
+      var g = getState().g, k = e.key;
+      if (!g) return;
+      if (k === "ArrowRight" || k === "ArrowUp") show(cur < 0 ? g.last : cur + 1, true);
+      else if (k === "ArrowLeft" || k === "ArrowDown") show(cur < 0 ? g.last : cur - 1, true);
+      else if (k === "Home") show(0, true);
+      else if (k === "End") show(g.last, true);
+      else if (k === "Escape") { hide(); return; }
+      else return;
+      e.preventDefault();
+    });
+    return { hide: hide };
+  }
+
+  /** Linear risk bar (used by the Time Machine). */
   function gauge(score) {
     return '<div class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + score + '" aria-label="' + t("gauge.aria") + '">' +
       '<i style="left:calc(' + score + '% - 3px)"></i></div><div class="gauge-l"><span>' + t("g.low", { n: num(0) }) + "</span><span>" + num(50) + "</span><span>" + t("g.high", { n: num(100) }) + "</span></div>";
+  }
+
+  /**
+   * semiGauge(score, resting) — semicircle gauge with a needle. The arc is green → amber → red with the level
+   * thresholds (40, 70) marked. `resting` true draws the needle at 0 so sweepNeedle() can animate it up to `score`.
+   */
+  function semiGauge(score, resting) {
+    var cx = 120, cy = 118, r = 92;
+    function tick(v) {
+      var a = ((180 - v * 1.8) * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a);
+      return '<line class="sg-tick" x1="' + (cx + (r - 14) * c).toFixed(1) + '" y1="' + (cy - (r - 14) * sn).toFixed(1) + '" x2="' + (cx + (r + 11) * c).toFixed(1) + '" y2="' + (cy - (r + 11) * sn).toFixed(1) + '"/>';
+    }
+    var a0 = resting ? -90 : -90 + score * 1.8;
+    return '<div class="sg" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + score + '" aria-label="' + t("gauge.aria") + '">' +
+      '<svg viewBox="0 0 240 144" aria-hidden="true" focusable="false"><defs><linearGradient id="sg-grad" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="212" y2="0">' +
+      '<stop class="sg-lo" offset="0"/><stop class="sg-lo" offset="0.3"/><stop class="sg-mid" offset="0.4"/><stop class="sg-mid" offset="0.62"/><stop class="sg-hi" offset="0.72"/><stop class="sg-hi" offset="1"/></linearGradient></defs>' +
+      '<path class="sg-track" d="M28 118A92 92 0 0 1 212 118"/>' + tick(40) + tick(70) +
+      '<text class="sg-end" x="28" y="138" text-anchor="middle">' + num(0) + '</text><text class="sg-end" x="212" y="138" text-anchor="middle">' + num(100) + "</text>" +
+      '<g class="sg-needle" transform="rotate(' + a0 + " " + cx + " " + cy + ')"><path d="M115.5 118L120 34L124.5 118Z"/></g>' +
+      '<circle class="sg-hub" cx="' + cx + '" cy="' + cy + '" r="9"/></svg></div>';
+  }
+
+  /** Sweep a semiGauge needle from 0 to `score` with an eased (slight overshoot) motion. */
+  function sweepNeedle(root, score, dur) {
+    var needle = $(".sg-needle", root);
+    if (!needle) return;
+    function set(a) { needle.setAttribute("transform", "rotate(" + a.toFixed(2) + " 120 118)"); }
+    if (reduced() || dur <= 0) { set(-90 + score * 1.8); return; }
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur), q = p - 1, e = 1 + 2.1 * q * q * q + 1.1 * q * q; // ease-out-back
+      set(-90 + score * 1.8 * e);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    set(-90);
+    requestAnimationFrame(step);
+  }
+
+  /** Run fn once, when `el` first scrolls into view (immediately if IntersectionObserver is missing). */
+  function onceVisible(el, fn) {
+    if (!("IntersectionObserver" in window)) { fn(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { io.disconnect(); fn(); }
+    }, { threshold: 0.35 });
+    io.observe(el);
   }
 
   /* ======================================================================
@@ -624,24 +814,29 @@
 
   /** Large glossy black lantern with a violet/gold inner glow: the hero's focal object (decorative SVG). */
   function heroLanternHtml() {
+    // Same drawing as the header logo (48-unit grid), scaled x8. The price line draws itself once (SMIL, so it starts
+    // when the node is inserted) and the dot rides its head; reduced motion / language re-render = final static drawing.
+    var go = !reduced() && !silentRender, ease = 'calcMode="spline" keyTimes="0;1" keySplines="0.42 0 0.58 1"';
+    var D1 = "M16 33l6-6 4 3 6-9";
+    var win = "M24 15c7 0 11 6 11 13s-4 10-11 10-11-3-11-10 4-13 11-13z";
     return '<div class="hero-lantern" aria-hidden="true" data-parallax="-0.08"><svg viewBox="0 0 360 520" focusable="false">' +
       "<defs>" +
       '<radialGradient id="hlHalo" cx="50%" cy="50%" r="50%"><stop class="hl-halo-a" offset="0"/><stop class="hl-halo-b" offset="1"/></radialGradient>' +
-      '<linearGradient id="hlBody" x1="0" y1="0" x2="1" y2="1"><stop class="hl-body-a" offset="0"/><stop class="hl-body-b" offset="0.5"/><stop class="hl-body-c" offset="1"/></linearGradient>' +
-      '<radialGradient id="hlCore" cx="50%" cy="52%" r="55%"><stop class="hl-core-a" offset="0"/><stop class="hl-core-b" offset="0.45"/><stop class="hl-core-c" offset="1"/></radialGradient>' +
-      '<clipPath id="hlClip"><path d="M108 128H252C300 190 304 330 262 392H98C56 330 60 190 108 128Z"/></clipPath>' +
+      '<linearGradient id="hlWin" x1="0" y1="1" x2="0" y2="0"><stop class="hl-win-a" offset="0"/><stop class="hl-win-b" offset="1"/></linearGradient>' +
+      '<radialGradient id="hlShine" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
       "</defs>" +
-      '<circle cx="180" cy="262" r="230" fill="url(#hlHalo)"/>' +
-      '<path class="hl-line" d="M180 0V70"/><circle class="hl-line" cx="180" cy="78" r="8"/>' +
-      '<path class="hl-metal" d="M120 104Q180 70 240 104L254 128H106Z"/>' +
-      '<path class="hl-metal" d="M108 128H252C300 190 304 330 262 392H98C56 330 60 190 108 128Z"/>' +
-      '<g clip-path="url(#hlClip)"><ellipse class="hl-glow" cx="180" cy="262" rx="92" ry="132" fill="url(#hlCore)"/>' +
-      '<path class="hl-glow hl-flame" d="M180 214C198 240 198 270 180 296C162 270 162 240 180 214Z"/>' +
-      '<path class="hl-rib" d="M180 124V396"/><path class="hl-rib" d="M142 124C112 200 112 320 126 396"/><path class="hl-rib" d="M218 124C248 200 248 320 234 396"/>' +
-      '<path class="hl-rib" d="M112 124C74 200 82 330 100 396"/><path class="hl-rib" d="M248 124C286 200 278 330 260 396"/></g>' +
-      '<path class="hl-line" d="M70 200Q180 232 290 200"/><path class="hl-line" d="M62 316Q180 348 298 316"/>' +
-      '<path class="hl-metal" d="M96 392H264L250 414H110Z"/>' +
-      '<path class="hl-line" d="M180 414V466M158 414L150 460M202 414L210 460"/><circle class="hl-spark" cx="180" cy="470" r="6"/>' +
+      '<circle cx="180" cy="214" r="230" fill="url(#hlHalo)"/>' +
+      '<path class="hl-line" d="M180 0V46"/>' +
+      '<g transform="translate(-12 24) scale(8)">' +
+      '<path class="hl-stem" d="M24 2.5v4.5"/><rect class="hl-ink" x="18" y="7" width="12" height="4" rx="2"/>' +
+      '<path class="hl-ink" d="M24 11c10 0 15 8 15 17s-5 14-15 14S9 37 9 28 14 11 24 11z"/>' +
+      '<path d="' + win + '" fill="url(#hlWin)"/><path class="hl-shine" d="' + win + '" fill="url(#hlShine)"/>' +
+      '<path class="hl-price" pathLength="100" stroke-dashoffset="' + (go ? 100 : 0) + '" d="' + D1 + '">' +
+      (go ? '<animate attributeName="stroke-dashoffset" from="100" to="0" dur="2.6s" begin="0.5s" fill="freeze" ' + ease + "/>" : "") + "</path>" +
+      (go ? '<circle class="hl-pdot" r="2.3" cx="0" cy="0" opacity="0"><set attributeName="opacity" to="1" begin="0.5s" fill="freeze"/><animateMotion path="' + D1 + '" dur="2.6s" begin="0.5s" fill="freeze" ' + ease + ' keyPoints="0;1"/></circle>'
+        : '<circle class="hl-pdot" cx="32" cy="21" r="2.3"/>') +
+      '<rect class="hl-ink" x="19" y="42" width="10" height="3" rx="1.5"/></g>' +
+      '<path class="hl-line" d="M180 384V440M160 384L152 430M200 384L208 430"/><circle class="hl-spark" cx="180" cy="446" r="6"/>' +
       '<circle class="hl-spark hl-spark--violet" cx="48" cy="160" r="4"/><circle class="hl-spark" cx="318" cy="120" r="3"/><circle class="hl-spark hl-spark--violet" cx="330" cy="330" r="3.5"/>' +
       "</svg></div>";
   }
@@ -743,7 +938,7 @@
     var s = D.history, last = s.price.length - 1, alertDay = 0, peak = 0, i;
     for (i = 0; i < s.risk.length; i++) if (s.risk[i] >= 60) { alertDay = i; break; }
     for (i = 1; i <= last; i++) if (s.price[i] > s.price[peak]) peak = i;
-    function draw(d) { box.innerHTML = chart(s, d, { marker: alertDay, label: t("land.tm.label") }); }
+    function draw(d) { box.innerHTML = chart(s, d, { marker: alertDay, animate: false, label: t("land.tm.label") }); }
     if (reduced() || teaserDone || !("IntersectionObserver" in window)) { draw(last); return; }
     draw(20);
     teaserIO = new IntersectionObserver(function (es) {
@@ -827,58 +1022,255 @@
     );
   }
 
+  /* ---- Dashboard + stock page helpers ---- */
+
+  /** Today's date in the current language (Bangla digits and month names when lang is bn). */
+  function fmtDate(d) {
+    try { return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d); }
+    catch (e) { return ""; }
+  }
+
+  /** Stocks whose code or name (English or Bangla) contains q. Empty q = all. Code-prefix matches first. */
+  function matchStocks(q) {
+    q = q.trim().toLowerCase();
+    var hits = D.stocks.filter(function (s) {
+      return !q || s.id.toLowerCase().indexOf(q) > -1 || T.en["data." + s.id].name.toLowerCase().indexOf(q) > -1 || T.bn["data." + s.id].name.toLowerCase().indexOf(q) > -1;
+    });
+    return q ? hits.sort(function (a, b) { return (b.id.toLowerCase().indexOf(q) === 0) - (a.id.toLowerCase().indexOf(q) === 0); }) : hits;
+  }
+
+  /** Small decorative price line (aria-hidden: the row text carries the meaning). Coloured by risk level. */
+  function miniSpark(vals, level) {
+    var w = 120, h = 36, n = vals.length, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), i, pts = [];
+    for (i = 0; i < n; i++) pts.push(((i / (n - 1)) * w).toFixed(1) + " " + (h - 4 - ((vals[i] - mn) / (mx - mn || 1)) * (h - 8)).toFixed(1));
+    var line = "M" + pts.join("L"), end = pts[n - 1].split(" ");
+    return '<svg class="msp msp--' + level + '" viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" aria-hidden="true" focusable="false">' +
+      '<path class="msp__area" d="' + line + "L" + w + " " + h + "L0 " + h + 'Z"/><path class="msp__line" pathLength="1" d="' + line + '"/><circle class="msp__dot" cx="' + end[0] + '" cy="' + end[1] + '" r="3"/></svg>';
+  }
+
+  var REASON_ICONS = {
+    price: '<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
+    volume: '<path d="M5 20V12M12 20V5M19 20V9"/>',
+    float: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/>',
+    earn: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+    ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>'
+  };
+  function reasonIcon(k) {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (REASON_ICONS[k] || REASON_ICONS.ok) + "</svg>";
+  }
+  var STAR = '<svg class="star" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+
+  /** Friendly empty-state lantern (decorative). */
+  function lanternArt() {
+    return '<svg class="lantern-art" viewBox="0 0 120 150" aria-hidden="true" focusable="false"><defs>' +
+      '<radialGradient id="la-glow" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#ffdf8a" stop-opacity="0.85"/><stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="la-fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8b98a"/><stop offset="1" stop-color="#f5c451"/></linearGradient></defs>' +
+      '<circle cx="60" cy="82" r="58" fill="url(#la-glow)"/>' +
+      '<path d="M60 6v15" stroke="#15110d" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="46" y="21" width="28" height="9" rx="4.5" fill="#15110d"/>' +
+      '<path d="M60 30c26 0 41 20 41 44s-15 38-41 38S19 98 19 74s15-44 41-44z" fill="#15110d"/>' +
+      '<path d="M60 40c18 0 30 15 30 34s-12 28-30 28-30-9-30-28 12-34 30-34z" fill="url(#la-fl)"/>' +
+      '<circle cx="51" cy="70" r="2.6" fill="#15110d"/><circle cx="69" cy="70" r="2.6" fill="#15110d"/><path d="M51 81q9 8 18 0" stroke="#15110d" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+      '<rect x="47" y="112" width="26" height="7" rx="3.5" fill="#15110d"/><path d="M54 120v14M60 120v18M66 120v14" stroke="#15110d" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+  }
+
+  function saveWatch() { storeSet(WL_KEY, JSON.stringify(Object.keys(watch).filter(function (k) { return watch[k]; }))); }
+
   /* #/app — Market dashboard */
   function dashboard() {
-    var rows = D.stocks.slice().sort(function (a, b) { return b.score - a.score; }).map(function (s) {
-      var m = sd(s.id);
-      return '<a class="row" href="#/stock/' + s.id + '"><div><div class="t">' + s.id + " · " + esc(m.name) +
-        '</div><div class="s">' + t("list.sub", { cat: esc(m.cat), n: num(s.score), max: num(100) }) + "</div></div>" + badge(s.level) + "</a>";
+    var now = new Date(), h = now.getHours();
+    var greet = t(h < 12 ? "dash.greet.m" : h < 17 ? "dash.greet.a" : "dash.greet.e");
+    var iso = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+    var sorted = D.stocks.slice().sort(function (a, b) { return b.score - a.score; });
+    var nHigh = D.stocks.filter(function (s) { return s.level === "high"; }).length;
+    var nMid = D.stocks.filter(function (s) { return s.level === "mid"; }).length;
+
+    var heat = D.stocks.map(function (s) {
+      var lv = t("lv." + s.level);
+      return '<a class="heat__tile heat__tile--' + s.level + '" href="#/stock/' + s.id + '" data-reveal aria-label="' + esc(t("heat.aria", { id: s.id, lv: lv, n: num(s.score) })) + '">' +
+        '<span class="heat__code">' + s.id + '</span><span class="heat__score">' + num(s.score) + '</span><span class="heat__lv">' + lv + "</span></a>";
     }).join("");
+
+    function tile(label, v, sub, cls) {
+      return '<div class="stat stat--tile" data-reveal><span class="card__label">' + label + '</span><span class="stat__value ' + cls + '" data-countup="' + v + '">' + num(v) + '</span><span class="stat__label">' + sub + "</span></div>";
+    }
+
+    var rows = sorted.map(function (s) {
+      var m = sd(s.id);
+      return '<a class="rrow" href="#/stock/' + s.id + '" data-reveal><span class="rrow__id"><b>' + s.id + '</b><span class="rrow__name">' + esc(m.name) + '</span><span class="rrow__cat">' +
+        t("stock.cat") + " " + esc(m.cat) + '</span></span><span class="rrow__spark">' + miniSpark(s.price.slice(-30), s.level) +
+        '<span class="rrow__cap">' + t("list.spark") + '</span></span><span class="rrow__score"><b>' + num(s.score) + "</b><small>/" + num(100) + "</small></span>" + badge(s.level) + "</a>";
+    }).join("");
+
     page(
-      '<div class="dash-hero"><p class="eyebrow" data-reveal>' + eyebrowHtml(t("dash.eyebrow")) + '</p><h1 data-split>' + accent(t("dash.title")) + '</h1><p class="lead" data-reveal>' + t("dash.lead") + "</p></div>" +
-      '<form class="search" role="search" id="sf" data-reveal><input class="input" id="q" type="search" placeholder="' + esc(t("search.ph")) + '" aria-label="' + esc(t("search.aria")) + '" list="codes" autocomplete="off">' +
-      '<datalist id="codes">' + D.stocks.map(function (s) { return '<option value="' + s.id + '">' + esc(sd(s.id).name) + "</option>"; }).join("") + "</datalist>" +
-      '<button class="btn" type="submit">' + t("search.btn") + "</button></form>" +
-      '<div class="grid g2"><section class="card" data-reveal><h2>' + t("list.title") + '</h2><div class="list" id="lst">' + rows + "</div></section>" +
-      '<aside class="card" data-reveal><h2>' + t("how.card") + '</h2><div class="list">' + stepsHtml() + "</div>" +
-      '<p class="note" style="margin-top:var(--space-4)">' + t("levels") + " " + badge("low") + " " + badge("mid") + " " + badge("high") + "</p></aside></div>"
+      '<header class="dash-head"><div class="dash-head__main"><p class="eyebrow" data-reveal>' + eyebrowHtml(t("dash.eyebrow")) + '</p><h1 data-split>' + accent(t("dash.hello", { g: greet })) + '</h1><p class="lead" data-reveal>' + t("dash.lead") + "</p></div>" +
+      '<time class="datepill" datetime="' + iso + '" data-reveal>' + esc(fmtDate(now)) + "</time></header>" +
+
+      '<form class="search search--lg" role="search" id="sf" data-reveal><div class="combo">' +
+      '<input class="input" id="q" type="text" role="combobox" aria-expanded="false" aria-controls="sl" aria-autocomplete="list" aria-haspopup="listbox" aria-describedby="qh" placeholder="' + esc(t("search.ph")) + '" aria-label="' + esc(t("search.aria")) + '" autocomplete="off" spellcheck="false">' +
+      '<ul class="sugg" id="sl" role="listbox" aria-label="' + esc(t("search.sugg")) + '" hidden></ul><p class="sr-only" id="qh">' + t("search.hint") + "</p></div>" +
+      '<button class="btn btn--plain" type="submit">' + t("search.btn") + "</button></form>" +
+
+      '<section class="dash-block" aria-labelledby="heat-h"><h2 class="card__label" id="heat-h" data-reveal>' + t("heat.title") + '</h2><p class="note" data-reveal>' + t("heat.sub") + '</p><div class="heat">' + heat + "</div></section>" +
+
+      '<div class="dash-stats">' + tile(t("st.mon"), D.stocks.length, t("st.mon.s"), "") + tile(t("st.high"), nHigh, t("st.high.s"), "stat__value--high") + tile(t("st.mid"), nMid, t("st.mid.s"), "stat__value--mid") + "</div>" +
+
+      '<div class="dash-grid"><section class="card card--flat" data-reveal aria-labelledby="rl-h"><h2 class="card__label" id="rl-h">' + t("list.title") + '</h2><div class="rlist" id="lst">' + rows + "</div>" +
+      '<p class="note legend-note">' + t("levels") + " " + badge("low") + " " + badge("mid") + " " + badge("high") + "</p></section>" +
+      '<aside class="card card--flat" data-reveal aria-labelledby="wl-h"><h2 class="card__label" id="wl-h">' + t("wlc.title") + '</h2><div id="wlc"></div><p class="note">' + t("wlc.note") + "</p></aside></div>"
     );
+
+    /* ---- Watchlist card ---- */
+    function renderWatch() {
+      var ids = Object.keys(watch).filter(function (k) { return watch[k] && byId(k); }), el = $("#wlc");
+      if (!ids.length) {
+        el.innerHTML = '<div class="empty">' + lanternArt() + "<h3>" + t("wlc.empty.h") + "</h3><p>" + t("wlc.empty.p") + '</p><button class="btn btn--plain" type="button" id="wl-find">' + t("wlc.browse") + "</button></div>";
+        $("#wl-find").addEventListener("click", function () { $("#q").focus(); });
+        return;
+      }
+      el.innerHTML = '<div class="wlist">' + ids.map(function (id) {
+        var s = byId(id);
+        return '<div class="wrow"><a class="wrow__link" href="#/stock/' + id + '"><b>' + id + "</b><span>" + esc(sd(id).name) + "</span></a>" + badge(s.level) +
+          '<button class="wrow__x" type="button" data-id="' + id + '" aria-label="' + esc(t("wlc.remove", { id: id })) + '"><span aria-hidden="true">×</span></button></div>';
+      }).join("") + "</div>";
+    }
+    renderWatch();
+    $("#wlc").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".wrow__x") : null;
+      if (!b) return;
+      delete watch[b.getAttribute("data-id")];
+      saveWatch(); renderWatch();
+    });
+
+    /* ---- Search with live suggestions (combobox: ↑ ↓ Enter Esc) ---- */
+    var q = $("#q"), list = $("#sl"), active = -1, shown = [];
+    function setActive(i) {
+      active = i;
+      $$("li[role=option]", list).forEach(function (li, k) {
+        li.setAttribute("aria-selected", String(k === i));
+        if (k === i) li.scrollIntoView({ block: "nearest" });
+      });
+      if (i >= 0) q.setAttribute("aria-activedescendant", "opt-" + shown[i].id); else q.removeAttribute("aria-activedescendant");
+    }
+    function close() { list.hidden = true; q.setAttribute("aria-expanded", "false"); setActive(-1); }
+    function open(note) {
+      shown = matchStocks(q.value);
+      list.innerHTML = shown.length ? shown.map(function (s) {
+        return '<li role="option" id="opt-' + s.id + '" aria-selected="false" data-id="' + s.id + '"><b class="sugg__code">' + s.id + '</b><span class="sugg__name">' + esc(sd(s.id).name) + "</span>" + badge(s.level) + "</li>";
+      }).join("") : '<li class="sugg__none" role="presentation">' + t("search.none", { q: esc(q.value.trim().toUpperCase()) }) + "</li>";
+      list.hidden = false; q.setAttribute("aria-expanded", "true"); active = -1; q.removeAttribute("aria-activedescendant");
+    }
+    function go(id) { close(); location.hash = "#/stock/" + id; }
+    q.addEventListener("input", function () { open(); });
+    q.addEventListener("focus", function () { open(); });
+    q.addEventListener("blur", close);
+    q.addEventListener("keydown", function (e) {
+      var k = e.key;
+      if (k === "ArrowDown" || k === "ArrowUp") {
+        e.preventDefault();
+        if (list.hidden) open();
+        if (!shown.length) return;
+        setActive(k === "ArrowDown" ? (active + 1) % shown.length : (active <= 0 ? shown.length - 1 : active - 1));
+      } else if (k === "Escape") {
+        if (!list.hidden) { e.preventDefault(); close(); }
+      } else if (k === "Enter" && active >= 0) {
+        e.preventDefault(); go(shown[active].id);
+      }
+    });
+    list.addEventListener("mousedown", function (e) { e.preventDefault(); }); // keep focus in the input
+    list.addEventListener("click", function (e) {
+      var li = e.target.closest ? e.target.closest("li[data-id]") : null;
+      if (li) go(li.getAttribute("data-id"));
+    });
     $("#sf").addEventListener("submit", function (e) {
       e.preventDefault();
-      var raw = $("#q").value.trim();
-      if (!raw) return;
-      var up = raw.toUpperCase(), low = raw.toLowerCase();
-      var hit = D.stocks.filter(function (s) { return s.id === up || sd(s.id).name.toLowerCase().indexOf(low) > -1; })[0];
-      if (hit) { location.hash = "#/stock/" + hit.id; return; }
-      var old = $("#lst .note");
-      if (old) old.remove();
-      $("#lst").insertAdjacentHTML("afterbegin", '<p class="note" role="status">' + t("search.none", { q: esc(up) }) + "</p>");
+      if (!q.value.trim()) return;
+      var hit = matchStocks(q.value)[0];
+      if (hit) go(hit.id); else open();
     });
   }
 
   /* #/stock/:id — Stock risk page */
   function stockPage(id) {
-    var s = byId(id), m = sd(id); // route guard guarantees the stock exists
-    var why = m.reasons.map(function (r) { return "<li><span>▸</span><span>" + esc(r) + "</span></li>"; }).join("");
+    var s = byId(id), m = sd(id), anim = !silentRender && !reduced();
+    var kinds = s.rk || [];
+    var why = m.reasons.map(function (r, i) {
+      var k = kinds[i] || "ok";
+      return '<li style="--i:' + i + '"><span class="ric ric--' + k + '">' + reasonIcon(k) + '<span class="sr-only">' + t("rk." + k) + ": </span></span><span>" + esc(r) + "</span></li>";
+    }).join("");
+
+    // "Similar past pattern": numbers come from the fictional Time Machine event
+    var hs = D.history, alertDay = 0, i;
+    for (i = 0; i < hs.risk.length; i++) if (hs.risk[i] >= 60) { alertDay = i; break; }
+    var top = Math.max.apply(null, hs.price), low = Math.min.apply(null, hs.price.slice(alertDay));
+    var drop = Math.round((1 - low / top) * 100);
+
+    var isOn = !!watch[id];
+    var chips = [30, 60, 90].map(function (n) {
+      return '<button class="chip range-chip" type="button" data-r="' + n + '" aria-pressed="' + (stockRange === n) + '">' + t("range." + n) + "</button>";
+    }).join("");
+
     page(
       '<a class="back-link" href="#/app">' + t("back") + "</a>" +
-      '<div class="grid g2"><section class="card" data-reveal><h1 class="stock-title">' + s.id + " · " + esc(m.name) + "</h1>" +
-      '<p class="note">' + t("stock.meta", { cat: esc(m.cat), f: num(s.float), eps: esc(m.eps) }) + "</p>" +
-      chart(s, undefined, { label: t("stock.chartLabel", { name: m.name }) }) +
-      '<p class="note">' + t("stock.legend") + "</p></section>" +
-      '<aside class="card" data-reveal><h2>' + t("score.title") + '</h2><div class="score">' + num(s.score) + "<small> / " + num(100) + "</small></div>" +
-      badge(s.level) + gauge(s.score) +
-      '<h2 style="margin-top:var(--space-5)">' + t("why.title") + '</h2><ul class="reasons">' + why + "</ul>" +
-      '<div class="ctrl"><button class="btn btn--plain" id="wl" type="button" aria-pressed="' + !!watch[id] + '">' + t(watch[id] ? "wl.on" : "wl.add") + '</button>' +
-      '<button class="btn btn--ghost" id="em" type="button">' + t("em.btn") + "</button></div>" +
-      '<p class="note" id="msg" role="status"></p>' +
-      '<div class="callout">' + t("remember") + "</div></aside></div>"
+      '<section class="card card--flat shero" data-reveal><div class="shero__main"><p class="eyebrow">' + eyebrowHtml(t("stock.eyebrow")) + "</p>" +
+      '<div class="shero__title"><span class="code-chip">' + s.id + '</span><h1 class="stock-title">' + esc(m.name) + "</h1></div>" +
+      '<dl class="facts"><div><dt>' + t("stock.cat") + "</dt><dd>" + esc(m.cat) + "</dd></div><div><dt>" + t("stock.float") + "</dt><dd>" + num(s.float) + "%</dd></div><div><dt>" + t("stock.eps") + "</dt><dd>" + esc(m.eps) + "</dd></div></dl></div>" +
+      '<button class="btn btn--plain btn--star" id="wl" type="button" aria-pressed="' + isOn + '">' + STAR + '<span id="wl-t">' + t(isOn ? "wl.on" : "wl.add") + "</span></button></section>" +
+
+      '<div class="stock-grid"><section class="card card--flat" data-reveal aria-labelledby="pv-h"><div class="card__bar"><h2 class="card__label" id="pv-h">' + t("stock.pv") + '</h2><div class="chips" role="group" aria-label="' + esc(t("range.aria")) + '">' + chips + "</div></div>" +
+      '<div class="chartwrap" id="cw" tabindex="0" role="group" aria-label="' + esc(t("chart.kbd", { name: m.name })) + '"><div class="chart-host" id="cs"></div><div class="ctip" hidden></div><div class="chart-live sr-only" aria-live="polite"></div></div>' +
+      '<p class="note">' + t("stock.legend") + '</p><p class="note">' + t("chart.hint") + "</p></section>" +
+
+      '<aside class="card card--flat risk-panel" data-reveal aria-labelledby="rs-h"><h2 class="card__label" id="rs-h">' + t("score.title") + "</h2>" + semiGauge(s.score, anim) +
+      '<div class="sg-read"><span class="score" id="sc">' + num(s.score) + "</span><small> / " + num(100) + "</small></div>" +
+      '<div class="sg-badge">' + badge(s.level, "badge--lg") + "</div>" +
+      '<h2 class="card__label why-h">' + t("why.title") + '</h2><ul class="reasons' + (anim ? " reasons--anim reasons--wait" : "") + '" id="rs">' + why + "</ul></aside></div>" +
+
+      '<div class="stock-grid stock-grid--b"><section class="card card--flat sim" data-reveal aria-labelledby="sim-h"><div class="card__bar"><h2 class="card__label" id="sim-h">' + t("sim.title") + '</h2><span class="tag">' + t("sim.tag") + "</span></div>" +
+      '<div class="sim__body"><div class="sim__spark">' + miniSpark(hs.price, "high") + "</div><div><p>" + (s.level === "low" ? t("sim.lo") : t("sim.hi", { drop: num(drop) })) + '</p><a class="btn btn--plain" href="#/time-machine">' + t("sim.cta") + '</a></div></div><p class="note">' + t("sim.note") + "</p></section>" +
+      '<aside class="card card--flat" data-reveal aria-labelledby="al-h"><h2 class="card__label" id="al-h">' + t("al.title") + '</h2><p>' + t("al.lead") + '</p><div class="ctrl"><button class="btn btn--plain" id="em" type="button">' + t("em.btn") + "</button></div>" +
+      '<p class="note" id="msg" role="status"></p><div class="callout">' + t("remember") + "</div></aside></div>"
     );
+
+    /* chart: draws itself on load (waits until visible), re-draws on range change */
+    var cw = $("#cw"), cs = $("#cs"), st = { g: null };
+    function draw(animate) {
+      var o = { range: stockRange, h: 300, hover: true, animate: animate, label: t("stock.chartLabel", { name: m.name, n: num(stockRange) }) };
+      cs.innerHTML = chart(s, undefined, o);
+      st.g = chartGeom(s, undefined, o);
+      if (animate && !reduced()) {
+        var sv = $("svg.chart", cs);
+        sv.classList.add("chart--wait");
+        onceVisible(cw, function () { sv.classList.remove("chart--wait"); });
+      }
+    }
+    draw(anim);
+    var hover = chartHover(cw, function () { return st; });
+    $$(".range-chip").forEach(function (b) {
+      b.addEventListener("click", function () {
+        stockRange = +b.getAttribute("data-r");
+        $$(".range-chip").forEach(function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+        hover.hide();
+        draw(true);
+      });
+    });
+
+    /* risk panel: number counts up while the needle sweeps; reasons appear one by one */
+    var sc = $("#sc"), sgEl = $(".sg", app), rs = $("#rs");
+    if (anim) {
+      sc.textContent = num(0);
+      onceVisible(sgEl, function () {
+        countUp(sc, s.score, { duration: 1600 });
+        sweepNeedle(sgEl, s.score, 1600);
+        rs.classList.remove("reasons--wait");
+      });
+    }
+
     var wl = $("#wl"), msg = $("#msg");
     wl.addEventListener("click", function () {
       watch[id] = !watch[id];
-      wl.setAttribute("aria-pressed", String(watch[id]));
-      wl.textContent = t(watch[id] ? "wl.on" : "wl.add");
+      saveWatch();
+      wl.setAttribute("aria-pressed", String(!!watch[id]));
+      $("#wl-t").textContent = t(watch[id] ? "wl.on" : "wl.add");
       msg.textContent = t(watch[id] ? "wl.msgOn" : "wl.msgOff");
     });
     $("#em").addEventListener("click", function () { msg.textContent = t("em.msg"); });
@@ -902,7 +1294,7 @@
     function draw() {
       var d = +day.value, sc = Math.max.apply(null, s.risk.slice(Math.max(0, d - 20), d + 1)), out = "";
       tmDay = d;
-      $("#tmc").innerHTML = chart(s, d, { marker: alertDay, label: t("tm.chartLabel") });
+      $("#tmc").innerHTML = chart(s, d, { marker: alertDay, animate: false, label: t("tm.chartLabel") });
       $("#dl").textContent = t("tm.dl", { a: num(d), b: num(last) });
       out += '<div class="tm-readout">' + num(sc) + "<small> / " + num(100) + "</small></div>" + badge(levelOf(sc)) + gauge(sc);
       if (d >= alertDay) {
@@ -993,6 +1385,7 @@
   function render(opts) {
     var silent = !!(opts && opts.silent);
     cleanupView();
+    silentRender = silent;
     var hit = matchRoute(currentPath());
     if (!hit) { // unknown route → home, without adding a history entry
       try { history.replaceState(null, "", "#/"); } catch (e) { location.hash = "#/"; return; }

@@ -5,7 +5,7 @@ Aethermind 2026 · Track: **Fintech** · SDG **10.5** (secondary 8.10) · Team *
 
 > ⚠️ **Round 1 scope.** This repository currently contains only a **static frontend prototype and documentation**, as required by the Aethermind 2026 rulebook (no backend, database or AI code before 11 Dec 2026, 12:00 PM). All data in the prototype is **synthetic sample data**; no real company is shown.
 
-🔗 **Live prototype:** `<Vercel link here>`
+🔗 **Live prototype:** https://fanush.vercel.app/
 
 ## The problem
 

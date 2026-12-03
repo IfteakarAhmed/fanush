@@ -5,7 +5,7 @@ Aethermind 2026 · Track: **Fintech** · SDG **10.5** (secondary 8.10) · Team *
 
 > ⚠️ **Round 1 scope.** This repository currently contains only a **static frontend prototype and documentation**, as required by the Aethermind 2026 rulebook (no backend, database or AI code before 11 Dec 2026, 12:00 PM). All data in the prototype is **synthetic sample data**; no real company is shown.
 
-🔗 **Live prototype:** https://fanush.vercel.app/
+🔗 **Live prototype:** [fanush.vercel.app](https://fanush.vercel.app/)
 
 ## The problem
 
@@ -25,10 +25,14 @@ Fanush **does not** give buy/sell advice and **does not** claim that any company
 
 ## Prototype screens
 
-1. **Home** — stock search and today's risk list
-2. **Stock risk page** — chart, risk score, Bangla reasons, watchlist
-3. **Time Machine** — day-by-day replay of a sample event
-4. **Brokerage console** — client exposure and compliance alerts
+1. **Landing** — what Fanush is, a live-style preview and the Time Machine teaser
+2. **Dashboard** — stock search, today's risk list, watchlist and market heat map
+3. **Stock risk** — chart, risk score, plain-language reasons (English and Bangla)
+4. **Time Machine** — day-by-day replay of a fictional sample event, with a playback speed control
+5. **Brokerage console** — client-portfolio exposure and compliance alerts
+6. **How it works** — the methodology, signals used and the limits of the model
+
+All screens switch between English and বাংলা, and use fictional sample data only (SMPL1–SMPL5).
 
 Run locally: open `index.html` in a browser (no build step). Deploys as-is to Vercel, Netlify or GitHub Pages.
 
@@ -44,8 +48,8 @@ Run locally: open `index.html` in a browser (no build step). Deploys as-is to Ve
 
 In line with rulebook §7.2:
 
-- **Claude (Anthropic)** — used for research, brainstorming, drafting the prototype's HTML/CSS/JS, and drafting documentation text. All outputs were reviewed and edited by the team.
-- **Google Fonts (Hind Siliguri)** — web font loaded from Google's CDN.
+- **Claude and Claude Code (Anthropic)** — used for research, design, UI code and documentation. All outputs were reviewed by the team.
+- **Google Fonts** (Hind Siliguri, Syne, Instrument Serif, JetBrains Mono) — web fonts loaded from Google's CDN; the page falls back to system fonts if they are unavailable. No other external resource is loaded.
 - No AI API, model or external data API is called by the Round 1 prototype.
 - Any AI tool or API added in later rounds will be listed here.
 

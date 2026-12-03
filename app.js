@@ -76,6 +76,7 @@
       "footer.github": "GitHub repository", "footer.newtab": " (opens in a new tab)",
       "footer.team": "Team Cosmic Quartet", "footer.event": "Aethermind 2026 · Fintech · SDG 10.5",
       "footer.sample": "Prototype · fictional sample data only (SMPL1–SMPL5)",
+      "footer.copy": "© 2026 Fanush · ফানুস",
 
       "lv.low": "Low risk", "lv.mid": "Medium risk", "lv.high": "High risk",
 
@@ -340,10 +341,10 @@
     },
 
     bn: {
-      "meta.title": "ফানুস · Fanush — শেয়ারবাজারে অস্বাভাবিকতার আগাম সংকেত (Prototype)",
-      "meta.desc": "Fanush: DSE-তে অস্বাভাবিক লেনদেনের ঝুঁকির আগাম সংকেত। Aethermind 2026 prototype, নমুনা ডেটা।",
+      "meta.title": "ফানুস · Fanush — শেয়ারবাজারে অস্বাভাবিকতার আগাম সংকেত (প্রোটোটাইপ)",
+      "meta.desc": "Fanush: DSE-তে অস্বাভাবিক লেনদেনের ঝুঁকির আগাম সংকেত। Aethermind ২০২৬ প্রোটোটাইপ, নমুনা ডেটা।",
       "skip": "মূল অংশে যান",
-      "banner": "Prototype · সব ডেটা নমুনা (sample data) · কোনো প্রকৃত কোম্পানির তথ্য নয়",
+      "banner": "প্রোটোটাইপ · সব ডেটা নমুনা · কোনো প্রকৃত কোম্পানির তথ্য নয়",
       "brand.aria": "Fanush হোম",
       "nav.aria": "প্রধান মেনু",
       "nav.home": "হোম", "nav.app": "ড্যাশবোর্ড", "nav.tm": "টাইম মেশিন", "nav.broker": "ব্রোকারেজ", "nav.how": "কীভাবে কাজ করে",
@@ -354,12 +355,13 @@
       "footer.disc": "Fanush বিনিয়োগ পরামর্শ বা কেনা-বেচার সুপারিশ নয়। এটি কোনো কোম্পানি বা ব্যক্তির কারসাজি প্রমাণ করে না; শুধু লেনদেনের ধরনে অস্বাভাবিকতার <em>ঝুঁকির সংকেত</em> দেখায়। সিদ্ধান্তের আগে নিজে যাচাই করুন বা লাইসেন্সপ্রাপ্ত পরামর্শদাতার সাথে কথা বলুন।",
       "footer.pages": "পেজ", "footer.project": "প্রকল্প",
       "footer.github": "GitHub রিপোজিটরি", "footer.newtab": " (নতুন ট্যাবে খুলবে)",
-      "footer.team": "Team Cosmic Quartet", "footer.event": "Aethermind 2026 · Fintech · SDG 10.5",
-      "footer.sample": "Prototype · শুধু কাল্পনিক নমুনা ডেটা (SMPL1–SMPL5)",
+      "footer.team": "Team Cosmic Quartet", "footer.event": "Aethermind ২০২৬ · ফিনটেক · SDG ১০.৫",
+      "footer.sample": "প্রোটোটাইপ · শুধু কাল্পনিক নমুনা ডেটা (SMPL1–SMPL5)",
+      "footer.copy": "© ২০২৬ Fanush · ফানুস",
 
       "lv.low": "কম ঝুঁকি", "lv.mid": "মাঝারি ঝুঁকি", "lv.high": "উচ্চ ঝুঁকি",
 
-      "land.eyebrow": "ধসের আগে জানুন · ফিনটেক · SDG 10.5",
+      "land.eyebrow": "ধসের আগে জানুন · ফিনটেক · SDG ১০.৫",
       "land.title": "ধসের পরে নয়, <em class=\"accent\">আগে</em> জানুন।",
       "land.lead": "Fanush প্রতিদিনের DSE-র দাম ও লেনদেনের তথ্য পড়ে, লেনদেন অস্বাভাবিক দেখালে সহজ ভাষায় ঝুঁকির সংকেত দেয়, যাতে ছোট বিনিয়োগকারীরা সবার শেষে না জানেন।",
       "land.cta1": "ড্যাশবোর্ড খুলুন", "land.cta2": "টাইম মেশিন দেখুন",
@@ -411,7 +413,7 @@
       "land.pr.br": "ব্রোকারেজ", "land.pr.br.from": "শুরু ", "land.pr.br.per": "/মাস",
       "land.pr.br.items": ["ব্রোকারেজ কনসোল", "কমপ্লায়েন্স রিপোর্ট", "ক্লায়েন্ট এক্সপোজার ভিউ"],
 
-      "land.sdg": "SDG 10.5 · আর্থিক বাজারের শক্তিশালী নজরদারি এবং ছোট-বড় সব বিনিয়োগকারীর জন্য সমান তথ্য।",
+      "land.sdg": "SDG ১০.৫ · আর্থিক বাজারের শক্তিশালী নজরদারি এবং ছোট-বড় সব বিনিয়োগকারীর জন্য সমান তথ্য।",
 
       "land.team.eyebrow": "টিম Cosmic Quartet",
       "land.team.title": "চারজন মানুষ, একটি আগাম সংকেত",
@@ -991,7 +993,7 @@
       '<svg class="chartbg__candles chartbg__candles--r" viewBox="0 0 150 260" focusable="false">' + cands + "</svg></div>";
   }
 
-  /** Eyebrow text: " · " parts become small dot separators (violet accent dots). */
+  /** Eyebrow text: " · " parts become small dot separators (ember accent dots). */
   function eyebrowHtml(text) { return text.split(" · ").join('<i class="sep" aria-hidden="true"></i>'); }
 
   /** Wrap the longest word of a plain-text heading in the italic serif accent (one per heading). */
@@ -1023,7 +1025,7 @@
     var line = "M0 640L90 600L170 625L260 560L340 582L430 512L520 542L610 462L700 492L790 412L880 438L980 340L1070 372L1200 280";
     return '<div class="dome" aria-hidden="true"><div class="dome__arc" data-parallax="0.1"></div>' +
       '<svg class="dome__rings" data-parallax="0.05" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">' + rings +
-      '<circle class="orb orb--violet" cx="345" cy="645" r="5"/><circle class="orb" cx="883" cy="464" r="4"/><circle class="orb" cx="281" cy="300" r="3"/></svg>' +
+      '<circle class="orb orb--ember" cx="345" cy="645" r="5"/><circle class="orb" cx="883" cy="464" r="4"/><circle class="orb" cx="281" cy="300" r="3"/></svg>' +
       '<svg class="dome__chart" data-parallax="0.14" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">' +
       '<defs><radialGradient id="plGlow"><stop class="pl-glow-a" offset="0"/><stop class="pl-glow-b" offset="1"/></radialGradient></defs>' +
       '<g>' + candles + '</g><g class="pl-group"><path class="pl-path" d="' + line + '"/>' +
@@ -1031,7 +1033,7 @@
       '<div class="dome__dots" data-parallax="-0.06"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>';
   }
 
-  /** Large glossy black lantern with a violet/gold inner glow: the hero's focal object (decorative SVG). */
+  /** Large glossy black lantern with a ember/gold inner glow: the hero's focal object (decorative SVG). */
   function heroLanternHtml() {
     // Same drawing as the header logo (48-unit grid), scaled x8. The price line draws itself once (SMIL, so it starts
     // when the node is inserted) and the dot rides its head; reduced motion / language re-render = final static drawing.
@@ -1056,7 +1058,7 @@
         : '<circle class="hl-pdot" cx="32" cy="21" r="2.3"/>') +
       '<rect class="hl-ink" x="19" y="42" width="10" height="3" rx="1.5"/></g>' +
       '<path class="hl-line" d="M180 384V440M160 384L152 430M200 384L208 430"/><circle class="hl-spark" cx="180" cy="446" r="6"/>' +
-      '<circle class="hl-spark hl-spark--violet" cx="48" cy="160" r="4"/><circle class="hl-spark" cx="318" cy="120" r="3"/><circle class="hl-spark hl-spark--violet" cx="330" cy="330" r="3.5"/>' +
+      '<circle class="hl-spark hl-spark--ember" cx="48" cy="160" r="4"/><circle class="hl-spark" cx="318" cy="120" r="3"/><circle class="hl-spark hl-spark--ember" cx="330" cy="330" r="3.5"/>' +
       "</svg></div>";
   }
 
@@ -1573,6 +1575,7 @@
   var tm = { day: TM_START, speed: 1, playing: false, fired: false, wasPlaying: false }; // kept across language switches
 
   function timeMachine() {
+    if (!silentRender) tm.speed = 1; // speed is never persisted: every fresh visit starts at 1×
     var s = D.history, last = s.price.length - 1, i;
     var alertDay = last, peak = 0;
     for (i = 0; i < s.risk.length; i++) if (s.risk[i] >= 60) { alertDay = i; break; }
@@ -1580,10 +1583,10 @@
     var low = peak;
     for (i = peak; i <= last; i++) if (s.price[i] < s.price[low]) low = i;
     // Result-card numbers, all computed from the data
-    var R = {
-      sig: s.price[alertDay], peak: s.price[peak], low: s.price[low],
-      fall: (1 - s.price[low] / s.price[peak]) * 100, warn: Math.max(0, peak - alertDay)
-    };
+    // Prices are rounded to 1 decimal first and the fall is computed from those rounded values, so the card checks out by hand.
+    function r1(x) { return Math.round(x * 10) / 10; }
+    var R = { sig: r1(s.price[alertDay]), peak: r1(s.price[peak]), low: r1(s.price[low]), warn: Math.max(0, peak - alertDay) };
+    R.fall = (1 - R.low / R.peak) * 100;
     function dayN(i) { return num(i + 1); } // shown days are 1-based
     function volRatio(d) {
       var a = 0, n = 0, j;
@@ -2223,7 +2226,7 @@
      8. Lantern background canvas
         ~23 lanterns in 3 depth layers (size / blur / speed / parallax differ),
         tiny floating dots and a soft peach/mint glow. On the light (cream) sections the
-        lanterns are drawn dark-ink with a violet + gold glow; over warm-black "ink"
+        lanterns are drawn dark-ink with a ember + gold glow; over warm-black "ink"
         sections they are drawn gold. Pre-rendered sprites keep per-frame work to a few
         drawImage calls. Pauses when the tab is hidden; one static frame under
         prefers-reduced-motion. Colours are read from the CSS tokens.
@@ -2248,7 +2251,7 @@
         return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
       }
       pal = {
-        ink: rgb("--ink"), ink2: rgb("--ink-2"), violet: rgb("--violet"), glow: rgb("--violet-glow"),
+        ink: rgb("--ink"), ink2: rgb("--ink-2"), ember: rgb("--ember"), glow: rgb("--ember-glow"),
         gold: rgb("--gold"), soft: rgb("--gold-soft"), peachGold: rgb("--peach-gold"), mint: rgb("--mint-deep"), cream: rgb("--cream-soft")
       };
     }
@@ -2271,14 +2274,14 @@
       g.closePath();
     }
 
-    /** Pre-render one lantern for a layer. kind "ink": black body, violet halo, gold flame glow. kind "gold": all gold. */
+    /** Pre-render one lantern for a layer. kind "ink": black body, ember halo, gold flame glow. kind "gold": all gold. */
     function makeSprite(L, kind) {
       var bw = L.size[1] * dpr, bh = bw * 1.25, cw = Math.ceil(bw * 3), ch = Math.ceil(bh * 3);
       var c = document.createElement("canvas"); c.width = cw; c.height = ch;
       var g = c.getContext("2d"), cx = cw / 2, cy = ch / 2, body, fl;
       var gl = g.createRadialGradient(cx, cy, bw * 0.1, cx, cy, bw * 1.4);
       if (kind === "ink") {
-        gl.addColorStop(0, rgba(pal.glow, 0.45)); gl.addColorStop(0.4, rgba(pal.violet, 0.16)); gl.addColorStop(1, rgba(pal.violet, 0));
+        gl.addColorStop(0, rgba(pal.glow, 0.45)); gl.addColorStop(0.4, rgba(pal.ember, 0.16)); gl.addColorStop(1, rgba(pal.ember, 0));
       } else {
         gl.addColorStop(0, rgba(pal.gold, 0.55)); gl.addColorStop(0.4, rgba(pal.gold, 0.18)); gl.addColorStop(1, rgba(pal.gold, 0));
       }
@@ -2290,7 +2293,7 @@
       else { body.addColorStop(0, rgba(pal.soft, 0.92)); body.addColorStop(0.55, rgba(pal.gold, 0.95)); body.addColorStop(1, rgba(pal.gold, 0.78)); }
       g.fillStyle = body; g.fill();
 
-      // inner light: gold flame glow fading to violet (ink) / bright core (gold)
+      // inner light: gold flame glow fading to ember (ink) / bright core (gold)
       g.save(); bodyPath(g, cx, cy, bw, bh); g.clip();
       fl = g.createRadialGradient(cx, cy + bh * 0.08, 0, cx, cy + bh * 0.08, bw * 0.46);
       if (kind === "ink") { fl.addColorStop(0, rgba(pal.soft, 0.95)); fl.addColorStop(0.45, rgba(pal.gold, 0.55)); fl.addColorStop(1, rgba(pal.glow, 0)); }
@@ -2340,14 +2343,14 @@
         if (edge < 70) return; // narrow screens: no room beside the content, so no lanterns at all
         [0, 0, 0, 1, 1, 1].forEach(function (li) { lanterns.push(spawn(li, true)); }); // ~6, far + mid layers only
         for (s = 0; s < 14; s++) {
-          stars.push({ x: Math.random() < 0.5 ? Math.random() * edge * 0.9 : W - Math.random() * edge * 0.9, y: Math.random() * H, r: rnd(1, 2), a: rnd(0.2, 0.45), f: rnd(0.4, 1.6), p: rnd(0, 6.28), violet: Math.random() < 0.22 });
+          stars.push({ x: Math.random() < 0.5 ? Math.random() * edge * 0.9 : W - Math.random() * edge * 0.9, y: Math.random() * H, r: rnd(1, 2), a: rnd(0.2, 0.45), f: rnd(0.4, 1.6), p: rnd(0, 6.28), ember: Math.random() < 0.22 });
         }
         return;
       }
       var k = W < 700 ? 0.6 : 1; // fewer lanterns on small screens
       LAYERS.forEach(function (L, li) { for (var i = 0, n = Math.round(L.n * k); i < n; i++) lanterns.push(spawn(li, true)); });
       sn = Math.max(30, Math.min(110, Math.round((W * H) / 18000)));
-      for (s = 0; s < sn; s++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1, 2.2), a: rnd(0.25, 0.6), f: rnd(0.4, 1.6), p: rnd(0, 6.28), violet: Math.random() < 0.22 });
+      for (s = 0; s < sn; s++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1, 2.2), a: rnd(0.25, 0.6), f: rnd(0.4, 1.6), p: rnd(0, 6.28), ember: Math.random() < 0.22 });
     }
 
     /** Launch a small lantern from viewport point (x, y): used by the hero price line's glowing head. */
@@ -2409,12 +2412,12 @@
         if (r.bottom > 0 && r.top < H) ctx.clearRect(r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
       }
 
-      // tiny floating dots (violet / ink on light, gold on ink)
+      // tiny floating dots (ember / ink on light, gold on ink)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       for (var s = 0; s < stars.length; s++) {
         var st = stars[s], dk = inDark(st.y);
         ctx.globalAlpha = st.a * (0.6 + 0.4 * Math.sin(t * st.f + st.p));
-        ctx.fillStyle = dk ? rgba(pal.soft, 1) : st.violet ? rgba(pal.violet, 1) : rgba(pal.ink, 1);
+        ctx.fillStyle = dk ? rgba(pal.soft, 1) : st.ember ? rgba(pal.ember, 1) : rgba(pal.ink, 1);
         ctx.fillRect(st.x + mx * 4, st.y + my * 3, st.r, st.r);
       }
 
@@ -2670,9 +2673,20 @@
       rraf = (Math.abs(tx - rx) > 0.3 || Math.abs(ty - ry) > 0.3) && !document.hidden ? requestAnimationFrame(ringLoop) : 0;
     }
     function hideRing() { if (ring) ring.classList.remove("is-on"); ringOn = false; }
+    var glowEl = null; // soft peach glow under the cursor on any .card (desktop mouse only; one rect read per move)
+    function glowReset() { if (glowEl) { glowEl.classList.remove("is-glow"); glowEl = null; } }
+    function glowMove(c, e) {
+      if (c !== glowEl) { glowReset(); glowEl = c; if (c) c.classList.add("is-glow"); }
+      if (c) {
+        var b = c.getBoundingClientRect();
+        c.style.setProperty("--cx", (e.clientX - b.left).toFixed(0) + "px");
+        c.style.setProperty("--cy", (e.clientY - b.top).toFixed(0) + "px");
+      }
+    }
     function onPointer(e) {
-      if (e.pointerType !== "mouse" || !desk()) { tiltReset(); magReset(); hideRing(); return; }
+      if (e.pointerType !== "mouse" || !desk()) { tiltReset(); magReset(); hideRing(); glowReset(); return; }
       var el = e.target.closest ? e.target : null, r;
+      if (!reduced()) glowMove(el && el.closest(".card"), e); else glowReset();
       // tilt + glare
       var card = el && el.closest(".tilt-card");
       if (card !== tiltEl) tiltReset();
@@ -2707,7 +2721,7 @@
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("wheel", onWheel, { passive: false });
       document.addEventListener("pointermove", onPointer, { passive: true });
-      root.addEventListener("pointerleave", function () { tiltReset(); magReset(); hideRing(); });
+      root.addEventListener("pointerleave", function () { tiltReset(); magReset(); hideRing(); glowReset(); });
       var onChange = function () { syncFlags(); if (!on()) { px.forEach(function (it) { it.el.style.translate = ""; }); } else frameScroll(); };
       [reduceMq, fine].forEach(function (mq) {
         if (!mq) return;

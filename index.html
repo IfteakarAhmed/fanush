@@ -1,37 +1,131 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ফানুস · Fanush — শেয়ারবাজারে অস্বাভাবিকতার আগাম সংকেত (Prototype)</title>
-<meta name="description" content="Fanush: DSE-তে অস্বাভাবিক লেনদেনের ঝুঁকির আগাম সংকেত। Aethermind 2026 prototype, নমুনা ডেটা।">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#efe6d8">
+<title>Fanush · Early warning for abnormal trading on the DSE (Prototype)</title>
+<meta name="description" content="Fanush: an early-warning risk signal for abnormal trading on the Dhaka Stock Exchange. Aethermind 2026 prototype, sample data only.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Hind Siliguri carries Bangla + Latin; Syne (display), JetBrains Mono (labels) and Instrument Serif (accent word) are Latin-only and always fall back to it -->
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2048%2048%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22fg%22%20x1=%220%22%20y1=%221%22%20x2=%220%22%20y2=%220%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%23c4622d%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%23f5c451%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%22M24%202.5v4.5%22%20stroke=%22%2315110d%22%20stroke-width=%222%22%20stroke-linecap=%22round%22/%3E%3Crect%20x=%2218%22%20y=%227%22%20width=%2212%22%20height=%224%22%20rx=%222%22%20fill=%22%2315110d%22/%3E%3Cpath%20d=%22M24%2011c10%200%2015%208%2015%2017s-5%2014-15%2014S9%2037%209%2028%2014%2011%2024%2011z%22%20fill=%22%2315110d%22/%3E%3Cpath%20d=%22M24%2015c7%200%2011%206%2011%2013s-4%2010-11%2010-11-3-11-10%204-13%2011-13z%22%20fill=%22url(%23fg)%22/%3E%3Cpath%20d=%22M16%2033l6-6%204%203%206-9%22%20fill=%22none%22%20stroke=%22%2315110d%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2232%22%20cy=%2221%22%20r=%222.3%22%20fill=%22%2315110d%22/%3E%3Crect%20x=%2219%22%20y=%2242%22%20width=%2210%22%20height=%223%22%20rx=%221.5%22%20fill=%22%2315110d%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-<div class="proto-banner">Prototype · সব ডেটা নমুনা (sample data) · কোনো প্রকৃত কোম্পানির তথ্য নয়</div>
-<header class="top">
-  <a class="brand" href="#/" aria-label="Fanush হোম">
-    <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
-      <path d="M15 2c6 4 11 10 11 17 0 6-4 10-11 10S4 25 4 19C4 12 9 6 15 2z" fill="#ff9a3c"/>
-      <path d="M15 9c3 3 5 6 5 10 0 3-2 5-5 5s-5-2-5-5c0-4 2-7 5-10z" fill="#ffd27a"/>
-      <rect x="11" y="29" width="8" height="3" rx="1.5" fill="#8a5a2b"/>
-    </svg>
-    <span>ফানুস <small>Fanush</small></span>
-  </a>
-  <nav>
-    <a href="#/" data-nav="home">হোম</a>
-    <a href="#/time-machine" data-nav="tm">Time Machine</a>
-    <a href="#/brokerage" data-nav="broker">ব্রোকারেজ</a>
-  </nav>
+<!-- Strings marked data-i18n / data-i18n-aria are filled from the T dictionary in app.js -->
+<a class="skip-link" href="#app" data-i18n="skip">Skip to content</a>
+
+<!-- Fixed lantern background (drawn by app.js) -->
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div class="banner" data-i18n="banner">Prototype · all data is sample data · no real company is shown</div>
+
+<header class="site-header" id="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#/" data-i18n-aria="brand.aria" aria-label="Fanush home">
+      <span class="brand__mark">
+        <svg class="logo" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="fg-header" x1="0" y1="1" x2="0" y2="0"><stop class="logo-stop-a" offset="0"/><stop class="logo-stop-b" offset="1"/></linearGradient>
+          </defs>
+          <path class="logo-stem" d="M24 2.5v4.5"/>
+          <rect class="logo-fill" x="18" y="7" width="12" height="4" rx="2"/>
+          <path class="logo-fill" d="M24 11c10 0 15 8 15 17s-5 14-15 14S9 37 9 28 14 11 24 11z"/>
+          <path d="M24 15c7 0 11 6 11 13s-4 10-11 10-11-3-11-10 4-13 11-13z" fill="url(#fg-header)"/>
+          <path class="logo-line" pathLength="100" d="M16 33l6-6 4 3 6-9"/>
+          <circle class="logo-dot" cx="32" cy="21" r="2.3"/>
+          <rect class="logo-fill" x="19" y="42" width="10" height="3" rx="1.5"/>
+        </svg>
+      </span>
+      <span class="brand__word">ফানুস <small>Fanush</small></span>
+    </a>
+
+    <nav class="nav" id="site-nav" data-i18n-aria="nav.aria" aria-label="Main">
+      <a href="#/" data-nav="home" data-i18n="nav.home">Home</a>
+      <a href="#/app" data-nav="app" data-i18n="nav.app">Dashboard</a>
+      <a href="#/time-machine" data-nav="tm" data-i18n="nav.tm">Time Machine</a>
+      <a href="#/brokerage" data-nav="broker" data-i18n="nav.broker">Brokerage</a>
+      <a href="#/how" data-nav="how" data-i18n="nav.how">How it works</a>
+    </nav>
+
+    <div class="seg" id="lang-toggle" role="group" data-i18n-aria="lang.aria" aria-label="Language" data-active="en">
+      <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      <button type="button" data-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+    </div>
+
+    <button class="menu-btn" id="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" data-i18n-aria="nav.menu" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </header>
+
 <main id="app" tabindex="-1"></main>
-<footer>
-  <p><strong>সতর্কতা:</strong> Fanush বিনিয়োগ পরামর্শ বা কেনা-বেচার সুপারিশ নয়। এটি কোনো কোম্পানি বা ব্যক্তির কারসাজি প্রমাণ করে না; শুধু লেনদেনের ধরনে অস্বাভাবিকতার <em>ঝুঁকির সংকেত</em> দেখায়। সিদ্ধান্তের আগে নিজে যাচাই করুন বা লাইসেন্সপ্রাপ্ত পরামর্শদাতার সাথে কথা বলুন।</p>
-  <p>Team Cosmic Quartet · Aethermind 2026 · Fintech · SDG 10.5</p>
+
+<footer class="site-footer" data-tone="footer">
+  <!-- Dunes divider: layered terracotta hills + hazy sun (decorative, reusable) -->
+  <div class="dunes" aria-hidden="true">
+    <div class="dunes__sun"></div>
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" focusable="false">
+      <path class="dunes__hill--1" d="M0 150C180 90 340 90 520 140S860 190 1060 120 1320 70 1440 120V240H0Z"/>
+      <path class="dunes__hill--2" d="M0 190C220 130 400 150 600 185S980 215 1200 160 1380 150 1440 170V240H0Z"/>
+      <path class="dunes__hill--3" d="M0 226C260 192 520 216 760 223S1180 201 1440 216V240H0Z"/>
+    </svg>
+  </div>
+  <div class="site-footer__body section--footer">
+    <div class="container">
+      <a class="brand brand--footer" href="#/" data-i18n-aria="brand.aria" aria-label="Fanush home">
+        <span class="brand__mark">
+        <svg class="logo" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="fg-footer" x1="0" y1="1" x2="0" y2="0"><stop class="logo-stop-a" offset="0"/><stop class="logo-stop-b" offset="1"/></linearGradient>
+          </defs>
+          <path class="logo-stem" d="M24 2.5v4.5"/>
+          <rect class="logo-fill" x="18" y="7" width="12" height="4" rx="2"/>
+          <path class="logo-fill" d="M24 11c10 0 15 8 15 17s-5 14-15 14S9 37 9 28 14 11 24 11z"/>
+          <path d="M24 15c7 0 11 6 11 13s-4 10-11 10-11-3-11-10 4-13 11-13z" fill="url(#fg-footer)"/>
+          <path class="logo-line" pathLength="100" d="M16 33l6-6 4 3 6-9"/>
+          <circle class="logo-dot" cx="32" cy="21" r="2.3"/>
+          <rect class="logo-fill" x="19" y="42" width="10" height="3" rx="1.5"/>
+        </svg>
+        </span>
+        <span class="brand__word">ফানুস <small>Fanush</small></span>
+      </a>
+      <div class="site-footer__grid">
+        <div>
+          <h2 data-i18n="footer.disc.h">Disclaimer</h2>
+          <p class="disclaimer" data-i18n="footer.disc">Fanush is not investment advice and not a buy/sell recommendation. It does not prove that any company or person manipulated the market; it only shows a <em>risk signal</em> about unusual trading patterns. Verify for yourself or speak to a licensed adviser before deciding.</p>
+        </div>
+        <div>
+          <h2 data-i18n="footer.pages">Pages</h2>
+          <ul>
+            <li><a href="#/" data-i18n="nav.home">Home</a></li>
+            <li><a href="#/app" data-i18n="nav.app">Dashboard</a></li>
+            <li><a href="#/time-machine" data-i18n="nav.tm">Time Machine</a></li>
+            <li><a href="#/brokerage" data-i18n="nav.broker">Brokerage</a></li>
+            <li><a href="#/how" data-i18n="nav.how">How it works</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 data-i18n="footer.project">Project</h2>
+          <ul>
+            <li><a href="https://github.com/IfteakarAhmed/fanush" target="_blank" rel="noopener noreferrer"><span data-i18n="footer.github">GitHub repository</span><span class="sr-only" data-i18n="footer.newtab"> (opens in a new tab)</span></a></li>
+            <li data-i18n="footer.team">Team Cosmic Quartet</li>
+            <li data-i18n="footer.event">Aethermind 2026 · Fintech · SDG 10.5</li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer__bottom">
+        <span data-i18n="footer.sample">Prototype · fictional sample data only (SMPL1–SMPL5)</span>
+        <span>© 2026 Fanush · ফানুস</span>
+      </div>
+    </div>
+  </div>
 </footer>
+
 <script src="sample-data.js"></script>
 <script src="app.js"></script>
 </body>

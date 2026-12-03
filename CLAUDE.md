@@ -1,0 +1,1 @@
+Static front-end only (plain HTML/CSS/JS). No backend, database, API calls, AI/ML code, build step, npm files or external libraries/CDNs. Bilingual EN/বাংলা via T dictionary. Fictional sample data only (SMPL1–SMPL5). Keep the disclaimer. Respect prefers-reduced-motion.
